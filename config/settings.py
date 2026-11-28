@@ -77,6 +77,10 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
+            "libraries": {
+                "formatting": "common.templatetags.formatting",
+                "components": "common.templatetags.components",
+            },
         },
     },
 ]
