@@ -32,7 +32,12 @@ def get_subscription_plan(user: Account) -> str:
     if user.is_superuser:
         return "Superuser"
 
-    if user.groups.filter(name="VIP").exists():
+    has_vip_subscription: bool | None = getattr(user, "has_vip_subscription", None)
+
+    if has_vip_subscription is None:
+        has_vip_subscription = user.groups.filter(name="VIP").exists()
+
+    if has_vip_subscription:
         return "VIP"
 
     return "Free"

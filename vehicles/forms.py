@@ -4,6 +4,9 @@ from typing import Any
 from django import forms
 from django.utils import timezone
 
+from accounts.models import Account
+from common.quotas import get_subscription_limit
+
 from .models import OdometerEntry, Vehicle
 from .validators import validate_odometer_entry
 
@@ -36,7 +39,7 @@ class VehicleUpdateForm(forms.ModelForm):
         label="Current mileage (km)",
         disabled=True,
         required=False,
-        help_text="Mileage can only be updated through the odometer history."
+        help_text="Mileage can only be updated through the odometer history.",
     )
 
     class Meta:
@@ -111,3 +114,36 @@ class OdometerEntryForm(forms.ModelForm):
             self.add_error(field, message)
 
         return cleaned_data
+
+
+class VehicleAdminForm(forms.ModelForm):
+    """Validate administrative vehicle registration against the owner's subscription quota."""
+
+    class Meta:
+        model = Vehicle
+        fields = (
+            "owner",
+            "brand",
+            "model",
+            "year",
+        )
+
+    def clean_owner(self) -> Account:
+        """Validate the vehicle quota of the selected owner."""
+
+        owner: Account = self.cleaned_data["owner"]
+
+        owner = Account.objects.select_for_update().get(pk=owner.pk)
+        limit: int | None = get_subscription_limit(owner, "vehicles")
+
+        if limit is None:
+            return owner
+
+        vehicle_count: int = owner.vehicles.count()
+
+        if vehicle_count >= limit:
+            raise forms.ValidationError(
+                "The selected owner has reached the vehicle limit of their plan."
+            )
+
+        return owner
