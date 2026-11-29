@@ -8,3 +8,23 @@
 @source "../../notifications";
 @source "../../common";
 @source "../../static/js";
+
+@theme {
+    --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    ::selection {
+        background: rgb(34 211 238 / 35%);
+        color: white;
+    }
+
+    button,
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+}

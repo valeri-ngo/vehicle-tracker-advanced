@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block layout %}
+
+    <main class="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-5 py-10 lg:pl-[40%]">
+
+        <!-- BACKGROUND -->
+        <div aria-hidden="true"
+             class="pointer-events-none absolute inset-0 -z-20 bg-linear-to-br from-slate-950 via-[#0a2039] to-slate-950">
+        </div>
+
+        <!-- DYNAMIC VEHICLE BACKGROUND -->
+        {% block auth_background %}
+            {% include "includes/auth-background.html" %}
+        {% endblock auth_background %}
+
+        <!-- GLASS PANEL -->
+        <section
+                class="relative w-full max-w-176 rounded-4xl border border-blue-400-90 bg-linear-to-br from-slate-800/400 via-slate-950/60 to-blue-950/30 p-6 sm:p-10 xl:p-14 shadow-[0_0_45px_rgba(37,99,235,0.50),insert_0_0_25px_rgba(59,130,246,0.18)] backdrop-blur-md">
+
+            <!-- BRAND -->
+            <a href="{% url 'accounts:home' %}"
+               class="mb-10 flex items-center justify-center gap-4 sm:gap-6">
+
+                <svg class="size-12 shrink-0 text-blue-500 drop-shadow-[0_0_12px_rgba(59,130,246,0.8)] sm:size-16"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m5 8 2-5h10l2 5"/>
+                    <rect x="3" y="8" width="18" height="10" rx="3"/>
+                    <path d="M5 18v3M19 18v3M6 12l3 1M18 12l-3 1M10 15h4"/>
+                </svg>
+
+                <div class="border-l border-blue-400/40 pl-4 sm:pl-6">
+                    <p class="text-xl font-bold tracking-tight text-white sm:text-3xl">
+                        Vehicle Tracker
+                    </p>
+                    <p class="mt-1 text-xs text-slate-300 sm:text-base">
+                        Maintenance Tracker
+                    </p>
+                </div>
+
+            </a>
+
+            <!-- MESSAGES -->
+            {% include "includes/messages.html" %}
+
+            <!-- AUTH CONTENT -->
+            {% block auth_content %}
+            {% endblock auth_content %}
+
+        </section>
+
+    </main>
+
+{% endblock layout %}

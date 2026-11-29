@@ -1,22 +1,173 @@
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
+{% load form_tags %}
 
-{% block title %}Login | Vehicle Maintenance Tracker{% endblock %}
+{% block title %}
+    Login | Vehicle Tracker
+{% endblock title %}
 
-{% block content %}
-    <h2>Login</h2>
+{% block auth_content %}
+
+    <!-- HEADING -->
+    <div class="mb-8 border-l-4 border-blue-500 pl-5">
+        <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Welcome back
+        </h1>
+
+        <p class="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Sign in to access your vehicles and service history.
+        </p>
+    </div>
 
     {% if user.is_authenticated %}
-        <p>You are already logged in.</p>
-        <a href="{% url 'accounts:account-dashboard' %}">
+
+        <p class="mb-6 text-slate-300">
+            You are already signed in.
+        </p>
+
+        <a href="{% url 'accounts:account-dashboard' %}"
+           class="block rounded-xl border border-blue-400 bg-blue-600 px-5 py-4 text-center font-semibold text-white">
             Go to Dashboard
         </a>
-    {% else %}
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
 
+    {% else %}
+
+        <form method="post" class="space-y-5">
+
+            {% csrf_token %}
+
+            <!-- NON-FIELD ERRORS -->
+            {% if form.non_field_errors %}
+                <div role="alert"
+                     class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4">
+                    {% for error in form.non_field_errors %}
+                        <p class="text-sm text-rose-300">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- USERNAME -->
+            <div>
+                <label for="{{ form.username.id_for_label }}"
+                       class="mb-2 block text-sm font-medium text-blue-100">
+                    Username
+                </label>
+
+                <div class="relative">
+
+                    <svg class="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-blue-100/80"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+                        <circle cx="12" cy="7" r="4"/>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    </svg>
+
+                    {{ form.username|add_class:"w-full rounded-xl border border-slate-600 bg-slate-800/70 py-4 pr-4 pl-14 text-base text-slate-100 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/40 aria-invalid:border-rose-400" }}
+
+                </div>
+
+                {% for error in form.username.errors %}
+                    <p class="mt-2 text-sm text-rose-400">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <!-- PASSWORD -->
+            <div>
+                <label for="{{ form.password.id_for_label }}"
+                       class="mb-2 block text-sm font-medium text-blue-100">
+                    Password
+                </label>
+
+                <div class="relative">
+
+                    <svg class="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-blue-100/80"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="12" rx="3"/>
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v4"/>
+                    </svg>
+
+                    {{ form.password|add_class:"w-full rounded-xl border border-slate-600 bg-slate-800/70 py-4 pr-20 pl-14 text-base text-slate-100 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/40 aria-invalid:border-rose-400" }}
+
+                    <button type="button"
+                            data-password-toggle="{{ form.password.id_for_label }}"
+                            aria-controls="{{ form.password.id_for_label }}"
+                            aria-pressed="false"
+                            class="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-sm text-blue-100 transition hover:text-blue-400"
+                            hidden>
+                        Show
+                    </button>
+
+                </div>
+
+                {% for error in form.password.errors %}
+                    <p class="mt-2 text-sm text-rose-400">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <!-- REDIRECT -->
             <input type="hidden" name="next" value="{{ next }}">
-            <button type="submit">Login</button>
+
+            <!-- LOGIN BUTTON -->
+            <button type="submit"
+                    class="mt-4 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-blue-400 bg-linear-to-b from-blue-600 to-blue-800 px-5 py-4 text-lg font-bold text-white shadow-[0_0_25px_rgba(37,99,235,0.85),inset_0_0_18px_rgba(96,165,250,0.5)] transition hover:from-blue-500 hover:to-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400">
+
+                <svg class="size-6"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/>
+                </svg>
+
+                Log In
+
+            </button>
+
         </form>
+
+        <!-- DIVIDER -->
+        <div class="my-8 flex items-center gap-4">
+            <div class="h-px flex-1 bg-slate-600"></div>
+            <p class="text-center text-sm text-slate-300">
+                Don't have an account?
+            </p>
+            <div class="h-px flex-1 bg-slate-600"></div>
+        </div>
+
+        <!-- REGISTER BUTTON -->
+        <a href="{% url 'accounts:account-register' %}"
+           class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-500 bg-slate-800/30 px-5 py-4 font-semibold text-white transition hover:border-blue-400 hover:bg-blue-500/10">
+
+            <svg class="size-6 text-blue-100"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M1 21v-2a8 8 0 0 1 16 0v2M20 8v8M16 12h8"/>
+            </svg>
+
+            Create Account
+
+        </a>
+
     {% endif %}
-{% endblock %}
+
+{% endblock auth_content %}

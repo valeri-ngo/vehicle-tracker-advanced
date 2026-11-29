@@ -81,6 +81,7 @@ TEMPLATES = [
             "libraries": {
                 "formatting": "common.templatetags.formatting",
                 "components": "common.templatetags.components",
+                "form_tags": "common.templatetags.form_tags",
             },
         },
     },

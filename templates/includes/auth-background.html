@@ -1,0 +1,19 @@
+{% load static %}
+
+<div aria-hidden="true"
+     class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+
+    <!-- VEHICLE BACKGROUND -->
+    <img id="auth-background"
+         src="{% static 'images/auth/1.png' %}"
+         data-images="{% static 'images/auth/1.png' %},{% static 'images/auth/2.png' %},{% static 'images/auth/3.png' %},{% static 'images/auth/4.png' %}"
+         alt=""
+         class="absolute inset-y-0 left-0 h-full w-full object-cover object-center lg:w-[60%] lg:mask-[linear-gradient(to_right,black_65%,transparent_100%)]">
+
+    <!-- GRADIENT OVERLAY -->
+    <div class="absolute inset-0 bg-slate-950/70 lg:hidden">
+    </div>
+
+</div>
+
+<script src="{% static 'js/auth-background.js' %}" defer></script>

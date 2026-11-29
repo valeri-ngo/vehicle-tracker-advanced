@@ -1,36 +1,60 @@
 {% load static %}
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+<html lang="en-GB">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        {% block title %}
-            Vehicle Maintenance Tracker
-        {% endblock %}
-    </title>
-</head>
+        <!-- TITLE -->
+        <title>
+            {% block title %}
+                Vehicle Tracker
+            {% endblock title %}
+        </title>
 
-<body class="min-h-screen bg-slate-950 text-slate-100">
-<header>
-    <h1>Vehicle Maintenance Tracker</h1>
+        <!-- META DESCRIPTION -->
+        <meta name="description"
+              content="{% block meta_description %}Your personal digital vehicle service book.{% endblock meta_description %}">
 
-    {% include "includes/navbar.html" %}
-</header>
+        <!-- TAILWIND CSS -->
+        <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
-{% include "includes/messages.html" %}
+        {% block extra_head %}
+        {% endblock extra_head %}
+    </head>
 
-<main>
-    {% block content %}
-    {% endblock %}
-</main>
+    <body class="flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased">
 
-<footer>
-    <p>Vehicle Maintenance Tracker</p>
-</footer>
-</body>
+        {% block layout %}
+
+            <!-- HEADER -->
+            {% block header %}
+                {% include "includes/navbar.html" %}
+            {% endblock header %}
+
+            <!-- MESSAGES -->
+            {% include "includes/messages.html" %}
+
+            <!-- MAIN CONTENT -->
+            <main class="w-full flex-1">
+                {% block content %}
+                {% endblock content %}
+            </main>
+
+            <!-- FOOTER -->
+            {% block footer %}
+                <footer class="border-t border-slate-800 px-6 py-5 text-center text-xs text-slate-400">
+                    &copy; {% now "Y" %} Vehicle Maintenance Tracker
+                </footer>
+            {% endblock footer %}
+
+        {% endblock layout %}
+
+        <!-- JAVASCRIPT -->
+        <script src="{% static 'js/app.js' %}" defer></script>
+
+        {% block scripts %}
+        {% endblock scripts %}
+
+    </body>
 </html>
