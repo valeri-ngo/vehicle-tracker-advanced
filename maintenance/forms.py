@@ -2,6 +2,7 @@ from datetime import date
 from typing import Any, ClassVar
 
 from django import forms
+from django.db.models import QuerySet
 from django.utils import timezone
 
 from accounts.models import Account
@@ -132,3 +133,34 @@ class MaintenanceItemForm(forms.ModelForm):
     class Meta:
         model = MaintenanceItem
         fields = ("name", "category")
+
+
+class MaintenanceItemAdminForm(forms.ModelForm):
+    """Validate standard maintenance items in the administrative interface."""
+
+    class Meta:
+        model = MaintenanceItem
+
+        fields = (
+            "name",
+            "category",
+        )
+
+    def clean_name(self) -> str:
+        """Ensure the standard maintenance item name is unique."""
+
+        name: str = self.cleaned_data["name"]
+        queryset: QuerySet[MaintenanceItem] = MaintenanceItem.objects.filter(
+            owner__isnull=True,
+            name__iexact=name,
+        )
+
+        if self.instance.pk is not None:
+            queryset = queryset.exclude(pk=self.instance.pk)
+
+        if queryset.exists():
+            raise forms.ValidationError(
+                "A standard maintenance item with this name already exists."
+            )
+
+        return name

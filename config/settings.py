@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 from celery.schedules import crontab
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -159,5 +160,127 @@ CELERY_BEAT_SCHEDULE = {
     "notifications.tasks.check_maintenance_reminders": {
         "task": "notifications.tasks.check_maintenance_reminders",
         "schedule": crontab(hour=9, minute=0),
+    },
+}
+
+UNFOLD = {
+    "SITE_TITLE": "Vehicle Maintenance Tracker",
+    "SITE_HEADER": "Vehicle Tracker",
+    "SITE_SUBHEADER": "Administration",
+    "SITE_URL": "/",
+    "SITE_SYMBOL": "directions_car",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": False,
+    "SHOW_BACK_BUTTON": True,
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Overview",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                        "permission": lambda request: request.user.is_superuser,
+                    }
+                ],
+            },
+            {
+                "title": "Account Management",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Accounts",
+                        "icon": "person",
+                        "link": reverse_lazy("admin:accounts_account_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": "Vehicle Management",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Vehicles",
+                        "icon": "directions_car",
+                        "link": reverse_lazy("admin:vehicles_vehicle_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Odometer history",
+                        "icon": "speed",
+                        "link": reverse_lazy("admin:vehicles_odometerentry_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": "Maintenance",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Maintenance items",
+                        "icon": "checklist",
+                        "link": reverse_lazy(
+                            "admin:maintenance_maintenanceitem_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Service records",
+                        "icon": "build",
+                        "link": reverse_lazy(
+                            "admin:maintenance_servicerecord_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Maintenance schedules",
+                        "icon": "calendar_month",
+                        "link": reverse_lazy(
+                            "admin:maintenance_maintenanceschedule_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": "Documents & Notifications",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Vehicle documents",
+                        "icon": "description",
+                        "link": reverse_lazy(
+                            "admin:documents_vehicledocument_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Notifications",
+                        "icon": "notifications",
+                        "link": reverse_lazy(
+                            "admin:notifications_notification_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+        ],
     },
 }
