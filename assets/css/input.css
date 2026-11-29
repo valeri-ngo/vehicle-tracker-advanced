@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+
+@source "../../templates";
+@source "../../accounts";
+@source "../../vehicles";
+@source "../../maintenance";
+@source "../../documents";
+@source "../../notifications";
+@source "../../common";
+@source "../../static/js";

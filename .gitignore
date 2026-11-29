@@ -36,3 +36,9 @@ TODO.md
 
 # Celery Beat
 celerybeat-schedule*
+
+# Frontend dependencies
+node_modules/
+
+# Collected static files
+staticfiles/
