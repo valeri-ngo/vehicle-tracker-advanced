@@ -42,6 +42,7 @@ PROJECTS_APPS = [
     "documents",
     "notifications",
     "api",
+    "catalog",
 ]
 
 INSTALLED_APPS = [
@@ -229,6 +230,39 @@ UNFOLD = {
                         "title": "Odometer history",
                         "icon": "speed",
                         "link": reverse_lazy("admin:vehicles_odometerentry_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                ],
+            },
+            {
+                "title": "Vehicle Catalog",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Vehicle brands",
+                        "icon": "factory",
+                        "link": reverse_lazy("admin:catalog_vehiclebrand_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Vehicle models",
+                        "icon": "directions_car",
+                        "link": reverse_lazy("admin:catalog_vehiclemodel_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Vehicle generations",
+                        "icon": "layers",
+                        "link": reverse_lazy(
+                            "admin:catalog_vehiclegeneration_changelist"
+                        ),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {
+                        "title": "Vehicle engines",
+                        "icon": "settings",
+                        "link": reverse_lazy("admin:catalog_vehicleengine_changelist"),
                         "permission": lambda request: request.user.is_superuser,
                     },
                 ],

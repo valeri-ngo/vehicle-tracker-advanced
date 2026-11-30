@@ -25,7 +25,6 @@ htmlcov/
 
 # Django
 db.sqlite3
-*.sqlite3
 staticfiles/
 media/
 
@@ -40,5 +39,10 @@ celerybeat-schedule*
 # Frontend dependencies
 node_modules/
 
-# Collected static files
-staticfiles/
+# Local database files
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm

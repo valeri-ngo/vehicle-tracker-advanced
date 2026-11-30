@@ -1,4 +1,4 @@
-from .admin import SuperuserOnlyAdminMixin
+from .admin import ReadOnlyAdminMixin, SuperuserOnlyAdminMixin
 from .forms import UserFormKwargsMixin
 from .ownership import (
     OwnedObjectMixin,
@@ -16,6 +16,7 @@ from .subscriptions import SubscriptionQuotaMixin
 __all__ = (
     "OwnedObjectMixin",
     "OwnedVehicleRecordMixin",
+    "ReadOnlyAdminMixin",
     "RedirectToDetailMixin",
     "RedirectToVehicleListMixin",
     "SubscriptionQuotaMixin",

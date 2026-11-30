@@ -45,3 +45,20 @@ class SuperuserOnlyAdminMixin:
         has_delete_permission = super().has_delete_permission(request, obj)
 
         return bool(request.user.is_superuser) and has_delete_permission
+
+
+class ReadOnlyAdminMixin:
+    """Prevent adding, modifying, and deleting objects through the admin."""
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(
+        self, request: HttpRequest, obj: Model | None = None
+    ) -> bool:
+        return False
+
+    def has_delete_permission(
+        self, request: HttpRequest, obj: Model | None = None
+    ) -> bool:
+        return False
