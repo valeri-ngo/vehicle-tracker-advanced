@@ -142,7 +142,7 @@ class VehicleUpdateView(
     success_url = reverse_lazy("vehicles:vehicle-list")
 
     def form_valid(self, form: ModelForm) -> HttpResponseRedirect:
-        """Persist only modified vehicle fields.
+        """Persist only vehicle identification fields.
 
         Avoid overwriting mileage changes made by concurrent odometer
         entry operations.
@@ -150,7 +150,7 @@ class VehicleUpdateView(
 
         self.object = form.save(commit=False)
 
-        self.object.save(update_fields=form.changed_data)
+        self.object.save(update_fields=("brand", "model", "year", "catalog_engine"))
 
         return HttpResponseRedirect(self.get_success_url())
 

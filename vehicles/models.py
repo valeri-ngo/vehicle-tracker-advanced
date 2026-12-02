@@ -8,8 +8,8 @@ from common.basic_models import CreatedAtModel
 class Vehicle(CreatedAtModel):
     """Represent a vehicle registered by an account.
 
-    Store the vehicle's identification details and current mileage,
-    which is maintained through its odometer history.
+    Store identification details, an optional catalog engine, and
+    current mileage maintained through its odometer history.
     """
 
     owner = models.ForeignKey(
@@ -30,6 +30,14 @@ class Vehicle(CreatedAtModel):
 
     current_mileage = models.PositiveIntegerField(
         default=0,
+    )
+
+    catalog_engine = models.ForeignKey(
+        "catalog.VehicleEngine",
+        on_delete=models.PROTECT,
+        related_name="vehicles",
+        null=True,
+        blank=True,
     )
 
     def __str__(self) -> str:

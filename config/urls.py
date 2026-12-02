@@ -26,4 +26,5 @@ urlpatterns = [
     path("documents/", include("documents.urls")),
     path("notifications/", include("notifications.urls")),
     path("api/", include("api.urls")),
+    path("catalog/", include("catalog.urls")),
 ]
