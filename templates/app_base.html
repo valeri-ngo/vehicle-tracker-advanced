@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block layout %}
+
+    <div class="min-h-screen bg-slate-950 lg:flex">
+
+        <!-- SIDEBAR -->
+        {% include "includes/sidebar.html" %}
+
+        <!-- APPLICATION CONTENT -->
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+
+            {% include "includes/header.html" %}
+
+            <main class="mx-auto w-full max-w-400 flex-1 px-5 py-6 sm:px-8 lg:py-8">
+
+                {% include "includes/messages.html" %}
+
+                {% block content %}
+                {% endblock content %}
+
+            </main>
+
+            {% include "includes/footer.html" %}
+
+        </div>
+
+    </div>
+
+{% endblock layout %}

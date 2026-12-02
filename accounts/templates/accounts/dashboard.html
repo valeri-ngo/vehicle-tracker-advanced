@@ -1,19 +1,473 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+{% load formatting components %}
 
-{% block title %}Dashboard | Vehicle Maintenance Tracker{% endblock %}
+{% block title %}Dashboard | Vehicle Tracker{% endblock %}
 
 {% block content %}
-    <h2>Welcome, {{ user.username }}</h2>
 
-    <p>Email: {{ user.email }}</p>
+    <div class="space-y-8">
 
-    <section>
-        <h3>My Garage</h3>
+        <!-- PAGE HEADING -->
+        <div class="flex flex-wrap items-center justify-between gap-5">
 
-        <p>Manage your vehicles and maintenance history.</p>
+            <div class="border-l-4 border-blue-500 pl-5">
 
-        <a href="{% url 'vehicles:vehicle-list' %}">
-            View My Vehicles
-        </a>
-    </section>
-{% endblock %}
+                <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    Welcome, {{ user.username }}
+                </h1>
+
+                <p class="mt-2 text-sm text-slate-400">
+                    Here is your vehicle maintenance overview.
+                </p>
+
+            </div>
+
+            <a href="{% url 'vehicles:vehicle-list' %}"
+               class="rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_0_20px_rgba(37,99,235,0.4)] transition hover:bg-blue-500">
+                My Garage
+            </a>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+
+            <!-- VEHICLES -->
+            <article class="rounded-2xl border border-slate-700 bg-linear-to-br from-slate-800/60 to-slate-900/30 p-6">
+
+                <p class="text-sm font-medium text-slate-400">My Vehicles</p>
+
+                <p class="mt-4 text-4xl font-bold text-white">
+                    {{ vehicle_count }}
+                </p>
+
+                <a href="{% url 'vehicles:vehicle-list' %}"
+                   class="mt-4 inline-block text-xs font-medium text-blue-400 hover:text-blue-300">
+                    View garage &rarr;
+                </a>
+
+            </article>
+
+            <!-- SERVICES -->
+            <article class="rounded-2xl border border-slate-700 bg-linear-to-br from-slate-800/60 to-slate-900/30 p-6">
+
+                <p class="text-sm font-medium text-slate-400">
+                    Service Records
+                </p>
+
+                <p class="mt-4 text-4xl font-bold text-white">
+                    {{ service_record_count }}
+                </p>
+
+                <p class="mt-4 text-xs text-slate-400">
+                    Recorded services
+                </p>
+
+            </article>
+
+            <!-- MAINTENANCE -->
+            <article class="rounded-2xl border border-slate-700 bg-linear-to-br from-slate-800/60 to-slate-900/30 p-6">
+
+                <p class="text-sm font-medium text-slate-400">
+                    Active Schedules
+                </p>
+
+                <p class="mt-4 text-4xl font-bold text-white">
+                    {{ active_schedule_count }}
+                </p>
+
+                <p class="mt-4 text-xs text-slate-400">
+                    Planned maintenance
+                </p>
+
+            </article>
+
+            <!-- DOCUMENTS -->
+            <article class="rounded-2xl border border-slate-700 bg-linear-to-br from-slate-800/60 to-slate-900/30 p-6">
+
+                <p class="text-sm font-medium text-slate-400">
+                    Documents
+                </p>
+
+                <p class="mt-4 text-4xl font-bold text-white">
+                    {{ document_count }}
+                </p>
+
+                <p class="mt-4 text-xs text-slate-400">
+                    Tracked documents
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- UPCOMING EVENTS -->
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+            <!-- UPCOMING MAINTENANCE -->
+            <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+
+                <div class="border-b border-slate-800 px-6 py-5">
+
+                    <h2 class="text-lg font-semibold text-white">
+                        Upcoming Maintenance
+                    </h2>
+
+                    <p class="mt-1 text-xs text-slate-400">
+                        Overdue or approaching maintenance targets
+                    </p>
+
+                </div>
+
+                <div class="divide-y divide-slate-800">
+
+                    {% for schedule in upcoming_maintenance %}
+
+                        <a href="{% url 'maintenance:maintenance-schedule-detail' schedule.pk %}"
+                           class="flex items-start justify-between gap-4 px-6 py-5 transition hover:bg-slate-800/50">
+
+                            <div class="min-w-0">
+
+                                <p class="font-medium text-slate-100">
+                                    {{ schedule.get_service_type_display }}
+                                </p>
+
+                                <p class="mt-1 text-sm text-slate-400">
+                                    {{ schedule.vehicle }}
+                                </p>
+
+                                <div class="mt-2 space-y-1 text-xs text-slate-400">
+
+                                    {% if schedule.due_date %}
+                                        <p>Due: {{ schedule.due_date|date:"d M Y" }}</p>
+                                    {% endif %}
+
+                                    {% if schedule.due_mileage != None %}
+                                        <p>Target: {{ schedule.due_mileage|format_mileage }}</p>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                            {% maintenance_status schedule %}
+
+                        </a>
+
+                    {% empty %}
+
+                        <p class="px-6 py-10 text-center text-sm text-slate-500">
+                            No upcoming maintenance.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- EXPIRING DOCUMENTS -->
+            <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+
+                <div class="border-b border-slate-800 px-6 py-5">
+
+                    <h2 class="text-lg font-semibold text-white">
+                        Expiring Documents
+                    </h2>
+
+                    <p class="mt-1 text-xs text-slate-400">
+                        Expired or expiring within 30 days
+                    </p>
+
+                </div>
+
+                <div class="divide-y divide-slate-800">
+
+                    {% for document in expiring_documents %}
+
+                        <a href="{% url 'documents:vehicle-document-detail' document.pk %}"
+                           class="flex items-start justify-between gap-4 px-6 py-5 transition hover:bg-slate-800/50">
+
+                            <div>
+
+                                <p class="font-medium text-slate-100">
+                                    {{ document.get_document_type_display }}
+                                </p>
+
+                                <p class="mt-1 text-sm text-slate-400">
+                                    {{ document.vehicle }}
+                                </p>
+
+                                <p class="mt-2 text-xs text-slate-400">
+                                    Expires: {{ document.expires_on|date:"d M Y" }}
+                                </p>
+
+                            </div>
+
+                            {% if document.is_expired %}
+
+                                <span class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-400">
+                                    Expired
+                                </span>
+
+                            {% else %}
+
+                                <span class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">
+                                    Expiring
+                                </span>
+
+                            {% endif %}
+
+                        </a>
+
+                    {% empty %}
+
+                        <p class="px-6 py-10 text-center text-sm text-slate-500">
+                            No expiring documents.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- RECENT SERVICE HISTORY -->
+        <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+
+            <div class="border-b border-slate-800 px-6 py-5">
+
+                <h2 class="text-lg font-semibold text-white">
+                    Recent Service History
+                </h2>
+
+                <p class="mt-1 text-xs text-slate-400">
+                    Your latest recorded services
+                </p>
+
+            </div>
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full min-w-160 text-left text-sm">
+
+                    <thead class="bg-slate-800/40 text-xs tracking-wider text-slate-400 uppercase">
+
+                        <tr>
+                            <th scope="col" class="px-6 py-4 font-medium">Vehicle</th>
+                            <th scope="col" class="px-6 py-4 font-medium">Service</th>
+                            <th scope="col" class="px-6 py-4 font-medium">Date</th>
+                            <th scope="col" class="px-6 py-4 font-medium">Mileage</th>
+                            <th scope="col" class="px-6 py-4 font-medium">Cost</th>
+                            <th scope="col" class="px-6 py-4 font-medium">Details</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-800">
+
+                        {% for record in recent_service_records %}
+
+                            <tr class="text-slate-300 transition hover:bg-slate-800/40">
+
+                                <td class="px-6 py-5 font-medium text-white">
+                                    {{ record.vehicle }}
+                                </td>
+
+                                <td class="px-6 py-5">
+                                    {{ record.get_service_type_display }}
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap">
+                                    {{ record.service_date|date:"d M Y" }}
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap">
+                                    {{ record.mileage|format_mileage }}
+                                </td>
+
+                                <td class="px-6 py-5 whitespace-nowrap">
+                                    {{ record.cost|format_currency }}
+                                </td>
+
+                                <td class="px-6 py-5">
+
+                                    <a href="{% url 'maintenance:service-record-detail' record.pk %}"
+                                       class="font-medium text-blue-400 hover:text-blue-300">
+                                        View
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6"
+                                    class="px-6 py-10 text-center text-slate-500">
+                                    No service records yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- NOTIFICATIONS & SUBSCRIPTION -->
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+            <!-- RECENT NOTIFICATIONS -->
+            <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+
+                <div class="flex items-center justify-between gap-4 border-b border-slate-800 px-6 py-5">
+
+                    <h2 class="text-lg font-semibold text-white">
+                        Recent Notifications
+                    </h2>
+
+                    <a href="{% url 'notifications:notification-list' %}"
+                       class="text-sm font-medium text-blue-400 hover:text-blue-300">
+                        View all
+                    </a>
+
+                </div>
+
+                <div class="divide-y divide-slate-800">
+
+                    {% for notification in recent_notifications %}
+
+                        <article class="px-6 py-5">
+
+                            <div class="flex items-center gap-3">
+
+                                {% if not notification.is_read %}
+                                    <span class="size-2 shrink-0 rounded-full bg-blue-500"></span>
+                                {% endif %}
+
+                                <p class="font-medium text-slate-100">
+                                    {{ notification.title }}
+                                </p>
+
+                            </div>
+
+                            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                                {{ notification.message }}
+                            </p>
+
+                            <p class="mt-2 text-xs text-slate-500">
+                                {{ notification.created_at|date:"d M Y, H:i" }}
+                            </p>
+
+                        </article>
+
+                    {% empty %}
+
+                        <p class="px-6 py-10 text-center text-sm text-slate-500">
+                            No notifications yet.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- SUBSCRIPTION USAGE -->
+            <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+
+                <div class="flex items-center justify-between gap-4 border-b border-slate-800 px-6 py-5">
+
+                    <h2 class="text-lg font-semibold text-white">
+                        Subscription Usage
+                    </h2>
+
+                    {% subscription_badge user %}
+
+                </div>
+
+                <div class="space-y-5 p-6">
+
+                    {% for resource, usage in subscription_usage.items %}
+
+                        <div>
+
+                            <div class="mb-2 flex items-center justify-between gap-3 text-sm">
+
+                                <span class="text-slate-300">
+
+                                    {% if resource == "vehicles" %}
+                                        Vehicles
+                                    {% elif resource == "service_records" %}
+                                        Service Records
+                                    {% elif resource == "odometer_entries" %}
+                                        Odometer Entries
+                                    {% elif resource == "maintenance_schedules" %}
+                                        Active Schedules
+                                    {% elif resource == "maintenance_items" %}
+                                        Custom Checklist Items
+                                    {% elif resource == "documents" %}
+                                        Documents
+                                    {% endif %}
+
+                                </span>
+
+                                <span class="font-medium text-slate-100">
+
+                                    {% if usage.is_unlimited %}
+                                        {{ usage.used }} / Unlimited
+                                    {% else %}
+                                        {{ usage.used }} / {{ usage.limit }}
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+                            {% if usage.is_unlimited %}
+
+                                <p class="text-xs text-emerald-400">
+                                    Unlimited access
+                                </p>
+
+                            {% elif usage.limit == 0 %}
+
+                                <p class="text-xs text-slate-500">
+                                    Creation unavailable on your current plan
+                                </p>
+
+                            {% else %}
+
+                                <progress value="{{ usage.used }}"
+                                          max="{{ usage.limit }}"
+                                          aria-label="{{ resource }} usage"
+                                          class="block h-2 w-full overflow-hidden rounded-full bg-slate-800 accent-blue-500">
+                                </progress>
+
+                                <p class="mt-1 text-xs text-slate-500">
+                                    {{ usage.remaining }} remaining
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+{% endblock content %}

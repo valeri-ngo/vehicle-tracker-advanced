@@ -1,17 +1,223 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Add Vehicle</title>
-    </head>
-    <body>
-        <h1>Add New Vehicle</h1>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Add Vehicle</button>
-        </form>
-        <a href="{% url "vehicles:vehicle-list" %}">Back to My Vehicles</a>
-    </body>
-</html>
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if object %}Edit Vehicle{% else %}Add Vehicle{% endif %} | Vehicle Tracker
+{% endblock title %}
+
+{% block content %}
+
+    <div class="mx-auto max-w-3xl space-y-8">
+
+        <!-- BREADCRUMB -->
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 text-sm">
+
+            <a href="{% url 'vehicles:vehicle-list' %}"
+               class="text-slate-400 transition hover:text-blue-400">
+                My Garage
+            </a>
+
+            <span class="text-slate-600">/</span>
+
+            <span class="text-slate-200">
+                {% if object %}Edit Vehicle{% else %}Add Vehicle{% endif %}
+            </span>
+
+        </nav>
+
+        <!-- PAGE HEADING -->
+        <div class="border-l-4 border-blue-500 pl-5">
+
+            <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                {% if object %}
+                    Edit Vehicle
+                {% else %}
+                    Add Vehicle
+                {% endif %}
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-400">
+                {% if object %}
+                    Update your vehicle information.
+                {% else %}
+                    Add a new vehicle to your personal garage.
+                {% endif %}
+            </p>
+
+        </div>
+
+        <!-- FORM PANEL -->
+        <section
+                class="rounded-2xl border border-slate-700 bg-linear-to-br from-slate-800/50 to-slate-900/60 p-6 sm:p-8">
+
+            <div class="mb-6 flex items-center gap-4 border-b border-slate-700 pb-5">
+
+                <div class="flex size-12 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-400">
+
+                    <svg class="size-7"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="m5 8 2-5h10l2 5"></path>
+                        <rect x="3" y="8" width="18" height="10" rx="3"></rect>
+                        <path d="M5 18v3M19 18v3M6 12l3 1M18 12l-3 1"></path>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2 class="text-lg font-semibold text-white">
+                        Vehicle Information
+                    </h2>
+
+                    <p class="mt-1 text-xs text-slate-400">
+                        Complete the required fields below.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form method="post" class="space-y-6">
+
+                {% csrf_token %}
+
+                <!-- NON-FIELD ERRORS -->
+                {% if form.non_field_errors %}
+
+                    <div role="alert"
+                         class="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-300">
+
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <!-- HIDDEN FIELDS -->
+                {% for hidden_field in form.hidden_fields %}
+                    {{ hidden_field }}
+                {% endfor %}
+
+                {% if not form.catalog_brand.field.queryset.exists or object and not object.catalog_engine_id %}
+
+                    <!-- MANUAL FALLBACK -->
+                    <input type="hidden" name="entry_mode" value="manual">
+
+                    <div class="rounded-xl border border-blue-500/20 bg-blue-950/20 p-4">
+
+                        <p class="text-sm leading-relaxed text-blue-300">
+                            Enter your vehicle information manually.
+                        </p>
+
+                    </div>
+
+                    <div id="manual-fields"
+                         class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                        {% include "components/form-field.html" with field=form.brand only %}
+
+                        {% include "components/form-field.html" with field=form.model only %}
+
+                        {% include "components/form-field.html" with field=form.year only %}
+
+                    </div>
+
+                {% else %}
+
+                    <!-- VEHICLE CATALOG -->
+                    <input type="hidden" name="entry_mode" value="catalog">
+
+                    <div id="catalog-fields"
+                         class="space-y-5"
+                         data-models-url="{% url 'catalog:model-list' %}"
+                         data-generations-url="{% url 'catalog:generation-list' %}"
+                         data-engines-url="{% url 'catalog:engine-list' %}">
+
+                        <!-- BRAND AND MODEL -->
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                            {% include "components/form-field.html" with field=form.catalog_brand only %}
+
+                            {% include "components/form-field.html" with field=form.catalog_model only %}
+
+                        </div>
+
+                        <!-- GENERATION -->
+                        {% include "components/form-field.html" with field=form.catalog_generation only %}
+
+                        <!-- PRODUCTION YEAR -->
+                        {% include "components/form-field.html" with field=form.year only %}
+
+                        <!-- ENGINE -->
+                        {% include "components/form-field.html" with field=form.catalog_engine only %}
+
+                    </div>
+
+                {% endif %}
+
+                <!-- MILEAGE -->
+                <div>
+
+                    {% if object %}
+
+                        {% include "components/form-field.html" with field=form.display_mileage only %}
+
+                    {% else %}
+
+                        {% include "components/form-field.html" with field=form.current_mileage only %}
+
+                    {% endif %}
+
+                </div>
+
+                <!-- FORM ACTIONS -->
+                <div class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
+
+                    {% if object %}
+
+                        <a href="{% url 'vehicles:vehicle-detail' object.pk %}"
+                           class="rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-white">
+                            Cancel
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'vehicles:vehicle-list' %}"
+                           class="rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-white">
+                            Cancel
+                        </a>
+
+                    {% endif %}
+
+                    <button type="submit"
+                            class="cursor-pointer rounded-xl border border-blue-400 bg-linear-to-b from-blue-600 to-blue-800 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_20px_rgba(37,99,235,0.35)] transition hover:from-blue-500 hover:to-blue-700">
+
+                        {% if object %}
+                            Save Changes
+                        {% else %}
+                            Add Vehicle
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <script src="{% static 'js/vehicle-catalog.js' %}" defer></script>
+
+{% endblock content %}

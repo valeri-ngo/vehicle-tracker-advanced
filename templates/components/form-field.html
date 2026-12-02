@@ -8,27 +8,110 @@
 
         {% if field.field.required %}
             <span class="text-rose-400">*</span>
+        {% else %}
+            <span class="text-xs font-normal text-slate-500">(optional)</span>
         {% endif %}
 
     </label>
 
     <div class="relative">
 
-        {{ field|add_class:"w-full rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/10 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-rose-400" }}
+        {% if icon %}
+            <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400">
+
+                <svg class="size-5"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    {% if icon == "user" %}
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+
+                    {% elif icon == "email" %}
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                        <path d="m3 7 9 6 9-6"></path>
+
+                    {% elif icon == "password" %}
+                        <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path>
+
+                    {% elif icon == "confirm-password" %}
+                        <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+
+                    {% elif icon == "phone" %}
+                        <path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3 l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"></path>
+                    {% endif %}
+
+                </svg>
+
+            </div>
+
+        {% endif %}
+
+        {% with classes="w-full rounded-xl border border-slate-600 bg-slate-800/70 py-3 text-base text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-rose-400" %}
+
+            {% if field.field.widget.input_type == "password" %}
+
+                {% if icon %}
+                    {% with input_classes=classes|add:" pl-12 pr-20" %}
+                        {{ field|add_class:input_classes }}
+                    {% endwith %}
+                {% else %}
+                    {% with input_classes=classes|add:" pl-4 pr-20" %}
+                        {{ field|add_class:input_classes }}
+                    {% endwith %}
+                {% endif %}
+
+                <button type="button"
+                        data-password-toggle="{{ field.id_for_label }}"
+                        aria-controls="{{ field.id_for_label }}"
+                        aria-pressed="false"
+                        hidden
+                        class="absolute inset-y-0 right-4 cursor-pointer text-sm text-slate-300 transition hover:text-white">
+                    Show
+                </button>
+
+            {% elif icon %}
+
+                {% with input_classes=classes|add:" pl-12 pr-4" %}
+                    {{ field|add_class:input_classes }}
+                {% endwith %}
+
+            {% else %}
+
+                {% with input_classes=classes|add:" px-4" %}
+                    {{ field|add_class:input_classes }}
+                {% endwith %}
+
+            {% endif %}
+
+        {% endwith %}
 
     </div>
 
     {% if field.help_text %}
-        <div class="mt-2 text-xs leading-5 text-slate-400">
+        <div id="{{ field.auto_id }}_helptext"
+             class="mt-2 text-xs leading-5 text-slate-400 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-4">
             {{ field.help_text }}
         </div>
     {% endif %}
 
     {% if field.errors %}
-        <div class="mt-2 space-y-1">
+        <div id="{{ field.auto_id }}_error"
+             class="mt-2 space-y-1">
+
             {% for error in field.errors %}
                 <p class="text-sm text-rose-400">{{ error }}</p>
             {% endfor %}
+
         </div>
+
     {% endif %}
+
 </div>

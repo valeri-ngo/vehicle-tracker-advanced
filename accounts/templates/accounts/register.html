@@ -1,14 +1,118 @@
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 
-{% block title %}Register | Vehicle Maintenance Tracker{% endblock %}
+{% block title %} Register | Vehicle Tracker{% endblock %}
+{% block panel_padding %}p-6 sm:p-8{% endblock %}
+{% block brand_spacing %}mb-6{% endblock %}
+{% block auth_content %}
 
-{% block content %}
-    <h2>Create Account</h2>
+    <!-- PAGE HEADING -->
+    <div class="mb-4 border-l-4 border-blue-500 pl-5">
+        <h1 class="text-3xl font-bold tracking-tight text-white">
+            Create Account
+        </h1>
 
-    <form method="post">
+        <p class="mt-2 text-sm text-slate-300">
+            Start managing your vehicles and service history.
+        </p>
+    </div>
+
+    <!--- REGISTRATION FORM --->
+    <form method="post" class="space-y-3">
+
         {% csrf_token %}
-        {{ form.as_p }}
 
-        <button type="submit">Register</button>
+        {% if form.non_field_errors %}
+            <div role="alert"
+                 class="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-300">
+
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+        {% for hidden_field in form.hidden_fields %}
+            {{ hidden_field }}
+        {% endfor %}
+
+        <!--- ACCOUNT DETAILS --->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            {% include "components/form-field.html" with field=form.username icon="user" only %}
+
+            {% include "components/form-field.html" with field=form.email icon="email" only %}
+
+        </div>
+
+        <!--- PHONE NUMBER --->
+
+        {% include "components/form-field.html" with field=form.phone_number icon="phone" only %}
+
+        <! --- PASSWORD --->
+
+        {% include "components/form-field.html" with field=form.password1 icon="password" only %}
+
+        <! --- PASSWORD CONFIRMATION --->
+
+        {% include "components/form-field.html" with field=form.password2 icon="confirm-password" only %}
+
+        <! --- REGISTER BUTTON --->
+
+        <button type="submit"
+                class="mt-4 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-blue-400 bg-linear-to-b from-blue-600 to-blue-800 px-5 py-3 text-lg font-bold text-white shadow-[0_0_25px_rgba(37,99,235,0.85),inset_0_0_18px_rgba(96,165,250,0.5)] transition hover:from-blue-500 hover:to-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400">
+
+            <svg class="size-6"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M2 21v-2a7 7 0 0 1 14 0v2"></path>
+                <path d="M19 8v6M16 11h6"></path>
+            </svg>
+
+            Create Account
+
+        </button>
+
     </form>
+
+    <!-- DIVIDER -->
+    <div class="my-4 flex items-center gap-4">
+
+        <div class="h-px flex-1 bg-slate-600"></div>
+
+        <span class="text-center text-sm text-slate-400">
+            Already have an account?
+        </span>
+
+        <div class="h-px flex-1 bg-slate-600"></div>
+
+    </div>
+
+    <!-- LOGIN LINK -->
+    <a href="{% url 'accounts:account-login' %}"
+       class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-500 bg-slate-800/30 px-5 py-3.5 font-semibold text-slate-100 transition hover:border-blue-400 hover:bg-blue-950/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400">
+
+        <svg class="size-5"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M10 17l5-5-5-5"></path>
+            <path d="M15 12H3"></path>
+            <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+        </svg>
+
+        Log In
+
+    </a>
+
 {% endblock %}

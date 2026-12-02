@@ -17,11 +17,11 @@
 
         <!-- GLASS PANEL -->
         <section
-                class="relative w-full max-w-176 rounded-4xl border border-blue-400-90 bg-linear-to-br from-slate-800/400 via-slate-950/60 to-blue-950/30 p-6 sm:p-10 xl:p-14 shadow-[0_0_45px_rgba(37,99,235,0.50),insert_0_0_25px_rgba(59,130,246,0.18)] backdrop-blur-md">
+                class="relative w-full max-w-176 rounded-4xl border border-blue-400/90 bg-linear-to-br from-slate-800/40 via-slate-950/60 to-blue-950/30 shadow-[0_0_45px_rgba(37,99,235,0.50),inset_0_0_25px_rgba(59,130,246,0.18)] backdrop-blur-md {% block panel_padding %}p-6 sm:p-10 xl:p-14{% endblock %}">
 
             <!-- BRAND -->
             <a href="{% url 'accounts:home' %}"
-               class="mb-10 flex items-center justify-center gap-4 sm:gap-6">
+               class="{% block brand_spacing %}mb-10{% endblock %} flex items-center justify-center gap-4 sm:gap-6">
 
                 <svg class="size-12 shrink-0 text-blue-500 drop-shadow-[0_0_12px_rgba(59,130,246,0.8)] sm:size-16"
                      viewBox="0 0 24 24"
@@ -31,9 +31,9 @@
                      stroke-linecap="round"
                      stroke-linejoin="round"
                      aria-hidden="true">
-                    <path d="m5 8 2-5h10l2 5"/>
-                    <rect x="3" y="8" width="18" height="10" rx="3"/>
-                    <path d="M5 18v3M19 18v3M6 12l3 1M18 12l-3 1M10 15h4"/>
+                    <path d='m5 8 2-5h10l2 5'></path>
+                    <rect x="3" y="8" width="18" height="10" rx="3"></rect>
+                    <path d="M5 18v3M19 18v3M6 12l3 1M18 12l-3 1M10 15h4"></path>
                 </svg>
 
                 <div class="border-l border-blue-400/40 pl-4 sm:pl-6">
