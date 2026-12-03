@@ -1,0 +1,9 @@
+{% extends "error_base.html" %}
+
+{% block title %}403 — Access Denied{% endblock %}
+{% block eyebrow %}Access control{% endblock %}
+{% block heading %}Access Denied{% endblock %}
+{% block description %}You do not have permission to access this resource. Return to the home page or sign in with an account that has the required access.{% endblock %}
+{% block code %}403{% endblock %}
+{% block indicator %}Permission denied{% endblock %}
+{% block secondary_action %}<a class="button secondary" href="/login/">Sign in</a>{% endblock %}

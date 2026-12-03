@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}Something went wrong{% endblock %} | Vehicle Tracker</title>
+    <style>
+        * { box-sizing: border-box; }
+        :root { color-scheme: dark; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: #e2e8f0; background: radial-gradient(ellipse at 75% 15%, #13294a 0, transparent 48%), #080f1c; }
+        .shell { width: min(1120px, 100%); margin: 0 auto; padding: 0 24px; }
+        header { border-bottom: 1px solid #263448; }
+        header .shell { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .brand { display: inline-flex; align-items: center; gap: 12px; color: #f8fafc; font-weight: 700; text-decoration: none; }
+        .brand svg { width: 30px; height: 30px; color: #60a5fa; flex-shrink: 0; }
+        .system { color: #94a3b8; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+        main { flex: 1; display: grid; align-items: center; padding: 48px 0; }
+        .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); border: 1px solid #293b55; border-radius: 26px; overflow: hidden; background: #101a2b; box-shadow: 0 28px 80px #02061780; }
+        .copy { padding: clamp(26px, 5vw, 64px); align-self: center; }
+        .eyebrow { color: #93c5fd; text-transform: uppercase; font-size: 11px; letter-spacing: .18em; font-weight: 700; }
+        h1 { margin: 20px 0 16px; color: #f8fafc; font-size: clamp(30px, 4vw, 50px); line-height: 1.12; letter-spacing: -.04em; overflow-wrap: anywhere; }
+        p { color: #a9b8cb; line-height: 1.7; font-size: 15px; margin: 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+        .button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; gap: 10px; padding: 12px 19px; border-radius: 12px; border: 1px solid #40516a; color: #e2e8f0; font-size: 13px; font-weight: 650; text-decoration: none; }
+        .primary { background: #2563eb; border-color: #3b82f6; color: white; }
+        .primary:hover { background: #1d4ed8; }
+        .secondary:hover { background: #1e293b; }
+        a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 4px; }
+        .display { min-height: 340px; padding: 35px 22px; background: radial-gradient(circle at center, #172f51 0, #0b1424 70%); border-left: 1px solid #293b55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+        .dial { position: relative; display: grid; place-items: center; width: min(255px, 100%); aspect-ratio: 1; border-radius: 50%; border: 1px solid #304763; box-shadow: inset 0 0 45px #2563eb15; }
+        .dial::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 8px solid #263c59; border-top-color: #60a5fa; border-right-color: #2563eb; transform: rotate(-35deg); }
+        .dial-inner { position: relative; }
+        .code { display: block; color: #f8fafc; font-size: clamp(50px, 7vw, 79px); font-weight: 750; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+        .status { display: block; margin-top: 9px; color: #93c5fd; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; }
+        .indicator { display: inline-flex; gap: 8px; align-items: center; color: #cbd5e1; font-size: 12px; }
+        .indicator::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+        footer { padding: 20px 24px; text-align: center; color: #94a3b8; font-size: 12px; border-top: 1px solid #263448; }
+        @media (max-width: 720px) { .shell { padding: 0 16px; } header .shell { min-height: 66px; } .system { display: none; } main { padding: 28px 0; } .panel { grid-template-columns: 1fr; } .display { border-left: 0; border-top: 1px solid #293b55; min-height: 230px; padding: 24px; } .dial { width: 180px; } .actions .button { flex: 1 1 130px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="shell">
+            <a class="brand" href="/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 2-5h10l2 5"/><rect x="3" y="8" width="18" height="10" rx="3"/><path d="M5 18v3M19 18v3M6 12h2M16 12h2"/></svg>
+                Vehicle Tracker
+            </a>
+            <span class="system">Digital garage / System status</span>
+        </div>
+    </header>
+    <main>
+        <div class="shell">
+            <section class="panel" aria-labelledby="error-heading">
+                <div class="copy">
+                    <span class="eyebrow">{% block eyebrow %}System notice{% endblock %}</span>
+                    <h1 id="error-heading">{% block heading %}Something went wrong{% endblock %}</h1>
+                    <p>{% block description %}We could not complete your request.{% endblock %}</p>
+                    <div class="actions">
+                        <a class="button primary" href="/">Return to home <span aria-hidden="true">&rarr;</span></a>
+                        {% block secondary_action %}{% endblock %}
+                    </div>
+                </div>
+                <div class="display">
+                    <div class="dial">
+                        <div class="dial-inner">
+                            <span class="code">{% block code %}500{% endblock %}</span>
+                            <span class="status">HTTP status</span>
+                        </div>
+                    </div>
+                    <span class="indicator">{% block indicator %}Request unsuccessful{% endblock %}</span>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer>Vehicle Maintenance Tracker &middot; Your digital vehicle service book</footer>
+</body>
+</html>
