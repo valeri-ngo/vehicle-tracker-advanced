@@ -6,10 +6,8 @@
 
         {{ field.label }}
 
-        {% if field.field.required %}
+        {% if field.field.required or required_hint %}
             <span class="text-rose-400">*</span>
-        {% else %}
-            <span class="text-xs font-normal text-slate-500">(optional)</span>
         {% endif %}
 
     </label>

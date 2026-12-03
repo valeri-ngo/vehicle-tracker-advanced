@@ -86,8 +86,8 @@
                     <div id="manual-fields"
                          class="grid gap-5 sm:grid-cols-2">
 
-                        {% include "components/form-field.html" with field=form.brand only %}
-                        {% include "components/form-field.html" with field=form.model only %}
+                        {% include "components/form-field.html" with field=form.brand required_hint=True only %}
+                        {% include "components/form-field.html" with field=form.model required_hint= True only %}
                         {% include "components/form-field.html" with field=form.year only %}
 
                     </div>
@@ -106,14 +106,14 @@
 
                         <div class="grid gap-5 sm:grid-cols-2">
 
-                            {% include "components/form-field.html" with field=form.catalog_brand only %}
-                            {% include "components/form-field.html" with field=form.catalog_model only %}
+                            {% include "components/form-field.html" with field=form.catalog_brand required_hint=True only %}
+                            {% include "components/form-field.html" with field=form.catalog_model required_hint=True only %}
 
                         </div>
 
-                        {% include "components/form-field.html" with field=form.catalog_generation only %}
+                        {% include "components/form-field.html" with field=form.catalog_generation required_hint=True only %}
                         {% include "components/form-field.html" with field=form.year only %}
-                        {% include "components/form-field.html" with field=form.catalog_engine only %}
+                        {% include "components/form-field.html" with field=form.catalog_engine required_hint=True only %}
 
                     </div>
 
@@ -133,6 +133,12 @@
                 <div class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-5">
 
                     <a href="
+
+
+
+
+
+
                             {% if object %}{% url 'vehicles:vehicle-detail' object.pk %}{% else %}{% url 'vehicles:vehicle-list' %}{% endif %}"
                        class="rounded-xl border border-slate-600 px-5 py-3 text-sm font-semibold text-slate-300 hover:border-blue-400 hover:text-white">
                         Cancel
