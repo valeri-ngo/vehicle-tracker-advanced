@@ -1,19 +1,48 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+
+{% block title %}Delete Maintenance Schedule | Vehicle Tracker{% endblock %}
 
 {% block content %}
-    <h1>Delete Maintenance Schedule</h1>
+    <div class="mx-auto max-w-xl space-y-8">
 
-    <p>
-        Are you sure you want to delete
-        {{ maintenance_schedule.get_service_type_display }}?
-    </p>
+        <div class="border-l-4 border-rose-500 pl-5">
+            <h1 class="text-3xl font-bold text-white">Delete Maintenance Schedule</h1>
+            <p class="mt-2 text-sm text-slate-400">
+                This action cannot be undone.
+            </p>
+        </div>
 
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Confirm Delete</button>
-    </form>
+        <section class="rounded-2xl border border-rose-500/30 bg-slate-900/60 p-6 sm:p-8">
 
-    <a href="{% url 'maintenance:maintenance-schedule-detail' maintenance_schedule.pk %}">
-        Cancel
-    </a>
-{% endblock %}
+            <p class="leading-relaxed text-slate-300">
+                Are you sure you want to delete the following maintenance schedule?
+            </p>
+
+            <div class="my-6 rounded-xl border border-slate-700 bg-slate-800/50 p-5">
+                <h2 class="font-semibold text-white">
+                    {{ maintenance_schedule.get_service_type_display }}
+                </h2>
+                <p class="mt-2 text-sm text-slate-400">
+                    {{ maintenance_schedule.vehicle }}
+                </p>
+            </div>
+
+            <form method="post"
+                  class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
+                {% csrf_token %}
+
+                <a href="{% url 'maintenance:maintenance-schedule-detail' maintenance_schedule.pk %}"
+                   class="rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:text-white">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="cursor-pointer rounded-xl border border-rose-500 bg-rose-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-rose-600">
+                    Delete Schedule
+                </button>
+            </form>
+
+        </section>
+
+    </div>
+{% endblock content %}

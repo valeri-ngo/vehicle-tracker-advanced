@@ -1,65 +1,90 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+
+{% block title %}Vehicle Documents | Vehicle Tracker{% endblock %}
 
 {% block content %}
-    <h1>Vehicle Documents</h1>
-    <h2>{{ vehicle.brand }} {{ vehicle.model }}</h2>
+    <div class="mx-auto max-w-7xl space-y-8">
 
-    <table>
-        <thead>
-        <tr>
-            <th>Document Type</th>
-            <th>Expires On</th>
-            <th>Reminder</th>
-            <th>Status</th>
-        </tr>
-        </thead>
+        <a href="{% url 'vehicles:vehicle-detail' vehicle.pk %}"
+           class="text-sm text-slate-400 transition hover:text-blue-400">
+            &larr; Back to Vehicle
+        </a>
 
-        <tbody>
-        {% for document in documents %}
-            <tr>
-                <td>
-                    <a href="{% url 'documents:vehicle-document-detail' document.pk %}">
-                        {{ document.get_document_type_display }}
-                    </a>
-                </td>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="border-l-4 border-blue-500 pl-5">
+                <h1 class="text-3xl font-bold text-white">Vehicle Documents</h1>
+                <p class="mt-2 text-sm text-slate-400">
+                    {{ vehicle.brand }} {{ vehicle.model }}
+                </p>
+            </div>
 
-                <td>
-                    {{ document.expires_on|date:"d.m.Y" }}
-                </td>
+            <a href="{% url 'documents:vehicle-document-create' vehicle.pk %}"
+               class="rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">
+                + Add Document
+            </a>
+        </div>
 
-                <td>
-                    {% if document.notifications_enabled %}
-                        {{ document.reminder_days_before }} days before
-                    {% else %}
-                        Disabled
-                    {% endif %}
-                </td>
+        <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+            <div class="overflow-x-auto">
+                <table class="w-full whitespace-nowrap text-left text-sm">
+                    <thead class="border-b border-slate-700 bg-slate-800/60 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th class="px-6 py-4">Document Type</th>
+                        <th class="px-6 py-4">Expires On</th>
+                        <th class="px-6 py-4">Reminder</th>
+                        <th class="px-6 py-4">Status</th>
+                    </tr>
+                    </thead>
 
-                <td>
-                    {% if document.is_expired %}
-                        Expired
-                    {% elif document.reminder_due %}
-                        Expiring Soon
-                    {% else %}
-                        Valid
-                    {% endif %}
-                </td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="4">
-                    No documents added yet.
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+                    <tbody class="divide-y divide-slate-800">
+                    {% for document in documents %}
+                        <tr class="transition hover:bg-slate-800/50">
+                            <td class="px-6 py-4">
+                                <a href="{% url 'documents:vehicle-document-detail' document.pk %}"
+                                   class="font-semibold text-blue-400 hover:text-blue-300">
+                                    {{ document.get_document_type_display }}
+                                </a>
+                            </td>
 
-    <a href="{% url 'documents:vehicle-document-create' vehicle.pk %}">
-        Add Vehicle Document
-    </a>
+                            <td class="px-6 py-4 text-slate-300">
+                                {{ document.expires_on|date:"d M Y" }}
+                            </td>
 
-    <a href="{% url 'vehicles:vehicle-detail' vehicle.pk %}">
-        Back to Vehicle
-    </a>
-{% endblock %}
+                            <td class="px-6 py-4 text-slate-300">
+                                {% if document.notifications_enabled %}
+                                    {{ document.reminder_days_before }} days before
+                                {% else %}
+                                    Disabled
+                                {% endif %}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {% if document.is_expired %}
+                                    <span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-400">
+                                            Expired
+                                        </span>
+                                {% elif document.reminder_due %}
+                                    <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">
+                                            Expiring Soon
+                                        </span>
+                                {% else %}
+                                    <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">
+                                            Valid
+                                        </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-16 text-center text-slate-400">
+                                No documents added yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+{% endblock content %}

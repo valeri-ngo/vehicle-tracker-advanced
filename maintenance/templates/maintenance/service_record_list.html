@@ -1,34 +1,80 @@
-{% extends 'base.html' %}
+{% extends "app_base.html" %}
+
+{% block title %}Service History | Vehicle Tracker{% endblock %}
 
 {% block content %}
-    <h1>{{ vehicle.brand }} {{ vehicle.model }}</h1>
-    <table>
-        <thead>
-        <tr>
-            <th>Date</th>
-            <th>Service Type</th>
-            <th>Mileage</th>
-            <th>Cost</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for record in service_records %}
-            <tr>
-                <td>{{ record.service_date }}</td>
-                <td>
-                    <a href="{% url 'maintenance:service-record-detail' record.pk %}">{{ record.get_service_type_display }}</a>
-                </td>
-                <td>{{ record.mileage }}</td>
-                <td>{{ record.cost }}</td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="4">No service records yet.</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="mx-auto max-w-7xl space-y-8">
 
-    <a href="{% url 'maintenance:service-record-create' vehicle.pk %}">Add Service Record</a>
-    <a href="{% url "vehicles:vehicle-detail" vehicle.pk %}">Back to Vehicle</a>
-{% endblock %}
+        <a href="{% url 'vehicles:vehicle-detail' vehicle.pk %}"
+           class="text-sm text-slate-400 transition hover:text-blue-400">
+            &larr; Back to Vehicle
+        </a>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+            <div class="border-l-4 border-blue-500 pl-5">
+                <h1 class="text-3xl font-bold text-white">
+                    Service History
+                </h1>
+                <p class="mt-2 text-sm text-slate-400">
+                    {{ vehicle.brand }} {{ vehicle.model }}
+                </p>
+            </div>
+
+            <a href="{% url 'maintenance:service-record-create' vehicle.pk %}"
+               class="rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">
+                + Add Service Record
+            </a>
+
+        </div>
+
+        <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/60">
+            <div class="overflow-x-auto">
+
+                <table class="w-full whitespace-nowrap text-left text-sm">
+
+                    <thead class="border-b border-slate-700 bg-slate-800/60 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Service Type</th>
+                        <th class="px-6 py-4">Mileage</th>
+                        <th class="px-6 py-4">Cost</th>
+                    </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-800">
+
+                    {% for record in service_records %}
+                        <tr class="transition hover:bg-slate-800/50">
+                            <td class="px-6 py-4 text-slate-300">
+                                {{ record.service_date|date:"d M Y" }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'maintenance:service-record-detail' record.pk %}"
+                                   class="font-semibold text-blue-400 hover:text-blue-300">
+                                    {{ record.get_service_type_display }}
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 text-slate-300">
+                                {{ record.mileage }} km
+                            </td>
+                            <td class="px-6 py-4 font-medium text-white">
+                                {{ record.cost|default_if_none:"—" }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-16 text-center text-slate-400">
+                                No service records yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+    </div>
+{% endblock content %}

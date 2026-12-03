@@ -1,43 +1,83 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+
+{% block title %}Vehicle Document | Vehicle Tracker{% endblock %}
 
 {% block content %}
-    <h1>{{ document.get_document_type_display }}</h1>
+    <div class="mx-auto max-w-4xl space-y-8">
 
-    <h2>{{ document.vehicle.brand }} {{ document.vehicle.model }}</h2>
+        <a href="{% url 'documents:vehicle-document-list' document.vehicle.pk %}"
+           class="text-sm text-slate-400 transition hover:text-blue-400">
+            &larr; Back to Documents
+        </a>
 
-    <p>Expires On: {{ document.expires_on|date:"d.m.Y" }}</p>
+        <div class="border-l-4 border-blue-500 pl-5">
+            <h1 class="text-3xl font-bold text-white">
+                {{ document.get_document_type_display }}
+            </h1>
+            <p class="mt-2 text-sm text-slate-400">
+                {{ document.vehicle }}
+            </p>
+        </div>
 
-    <p>
-        Reminder:
-        {% if document.notifications_enabled %}
-            {{ document.reminder_days_before }} days before
-        {% else %}
-            Disabled
-        {% endif %}
-    </p>
+        <div class="grid gap-4 sm:grid-cols-3">
 
-    <p>
-        Status:
-        {% if document.is_expired %}
-            Expired
-        {% elif document.reminder_due %}
-            Expiring Soon
-        {% else %}
-            Valid
-        {% endif %}
-    </p>
+            <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-5">
+                <p class="text-xs uppercase tracking-wide text-slate-400">Expires On</p>
+                <p class="mt-3 text-xl font-semibold text-white">
+                    {{ document.expires_on|date:"d M Y" }}
+                </p>
+            </div>
 
-    <p>Notes: {{ document.notes|default:"-" }}</p>
+            <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-5">
+                <p class="text-xs uppercase tracking-wide text-slate-400">Reminder</p>
+                <p class="mt-3 text-xl font-semibold text-white">
+                    {% if document.notifications_enabled %}
+                        {{ document.reminder_days_before }} days before
+                    {% else %}
+                        Disabled
+                    {% endif %}
+                </p>
+            </div>
 
-    <a href="{% url 'documents:vehicle-document-update' document.pk %}">
-        Edit Document
-    </a>
+            <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-5">
+                <p class="text-xs uppercase tracking-wide text-slate-400">Status</p>
 
-    <a href="{% url 'documents:vehicle-document-delete' document.pk %}">
-        Delete Document
-    </a>
+                <div class="mt-3 text-xl font-semibold">
+                    {% if document.is_expired %}
+                        <span class="text-rose-400">Expired</span>
+                    {% elif document.reminder_due %}
+                        <span class="text-amber-400">Expiring Soon</span>
+                    {% else %}
+                        <span class="text-emerald-400">Valid</span>
+                    {% endif %}
+                </div>
+            </div>
 
-    <a href="{% url 'documents:vehicle-document-list' document.vehicle.pk %}">
-        Back to Documents
-    </a>
-{% endblock %}
+        </div>
+
+        <section class="rounded-2xl border border-slate-700 bg-slate-900/60 p-6">
+
+            <h2 class="mb-4 text-lg font-semibold text-white">Notes</h2>
+
+            <p class="whitespace-pre-line break-words leading-relaxed text-slate-300">
+                {{ document.notes|default:"No notes provided." }}
+            </p>
+
+            <div class="mt-8 flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
+
+                <a href="{% url 'documents:vehicle-document-delete' document.pk %}"
+                   class="rounded-xl border border-rose-500/40 px-5 py-3 text-sm font-semibold text-rose-400 transition hover:bg-rose-500/10">
+                    Delete Document
+                </a>
+
+                <a href="{% url 'documents:vehicle-document-update' document.pk %}"
+                   class="rounded-xl border border-blue-400 bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">
+                    Edit Document
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+{% endblock content %}

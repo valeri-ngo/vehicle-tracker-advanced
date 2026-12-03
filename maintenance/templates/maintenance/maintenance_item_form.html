@@ -1,33 +1,71 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+
+{% block title %}
+    {% if object %}Edit{% else %}Add{% endif %} Maintenance Item | Vehicle Tracker
+{% endblock title %}
 
 {% block content %}
-    <section>
-        <h1>
-            {% if object %}
-                Edit Maintenance Item
-            {% else %}
-                Add Maintenance Item
-            {% endif %}
-        </h1>
+    <div class="mx-auto max-w-3xl space-y-8">
 
-        <p>Customize your vehicle maintenance checklist.</p>
+        <a href="{% url 'maintenance:maintenance-item-list' %}"
+           class="text-sm text-slate-400 transition hover:text-blue-400">
+            &larr; Back to Maintenance Checklist
+        </a>
 
-        <form method="post">
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <button type="submit">
+        <div class="border-l-4 border-blue-500 pl-5">
+            <h1 class="text-3xl font-bold text-white">
                 {% if object %}
-                    Save Changes
+                    Edit Maintenance Item
                 {% else %}
                     Add Maintenance Item
                 {% endif %}
-            </button>
-        </form>
+            </h1>
+            <p class="mt-2 text-sm text-slate-400">
+                Customize your vehicle maintenance checklist.
+            </p>
+        </div>
 
-        <a href="{% url 'maintenance:maintenance-item-list' %}">
-            Back to Maintenance Checklist
-        </a>
-    </section>
-{% endblock %}
+        <section class="rounded-2xl border border-slate-700 bg-slate-900/60 p-6 sm:p-8">
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div role="alert"
+                         class="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-300">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.is_hidden %}
+                        {{ field }}
+                    {% else %}
+                        {% include "components/form-field.html" with field=field only %}
+                    {% endif %}
+                {% endfor %}
+
+                <div class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
+
+                    <a href="{% url 'maintenance:maintenance-item-list' %}"
+                       class="rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-white">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="cursor-pointer rounded-xl border border-blue-400 bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">
+                        {% if object %}
+                            Save Changes
+                        {% else %}
+                            Add Maintenance Item
+                        {% endif %}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+{% endblock content %}

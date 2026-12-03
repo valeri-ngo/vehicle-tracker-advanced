@@ -41,17 +41,31 @@
         </div>
 
         <!-- VEHICLE OVERVIEW -->
-        <section class="flex flex-wrap items-center justify-between gap-8 rounded-2xl border border-blue-500/30 bg-linear-to-br from-blue-950/50 to-slate-900/50 p-8 shadow-[0_0_25px_rgba(37,99,235,0.12)]">
+        <section
+                class="flex flex-wrap items-center justify-between gap-8 rounded-2xl border border-blue-500/30 bg-linear-to-br from-blue-950/50 to-slate-900/50 p-8 shadow-[0_0_25px_rgba(37,99,235,0.12)]">
 
-            <svg class="size-28 text-blue-400 drop-shadow-[0_0_15px_rgba(59,130,246,0.4)]"
-                 viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor"
-                 stroke-width="1" stroke-linecap="round"
-                 stroke-linejoin="round" aria-hidden="true">
-                <path d="m5 8 2-5h10l2 5"></path>
-                <rect x="3" y="8" width="18" height="10" rx="3"></rect>
-                <path d="M5 18v3M19 18v3M6 12l3 1M18 12l-3 1M10 15h4"></path>
-            </svg>
+            <div class="min-w-0 flex-1 space-y-3">
+                <p class="text-xs font-semibold tracking-widest text-blue-400 uppercase">Vehicle profile</p>
+                <h2 class="break-words text-2xl font-bold text-white">{{ vehicle.brand }} {{ vehicle.model }}</h2>
+                <p class="text-sm text-slate-400">Production year: {{ vehicle.year }}</p>
+                {% if vehicle.catalog_engine_id %}
+                    <p class="text-sm font-semibold text-slate-200">{{ vehicle.catalog_engine.label }}</p>
+                    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        <div>
+                            <dt class="text-xs text-slate-400">Fuel</dt>
+                            <dd class="text-sm text-white">{{ vehicle.catalog_engine.fuel_type|default:"—" }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-400">Power</dt>
+                            <dd class="text-sm text-white">{% if vehicle.catalog_engine.power_hp is not None %}{{ vehicle.catalog_engine.power_hp|floatformat:"-1" }} hp{% else %}—{% endif %}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-400">Transmission</dt>
+                            <dd class="text-sm text-white">{{ vehicle.catalog_engine.transmission|default:"—" }}</dd>
+                        </div>
+                    </dl>
+                {% endif %}
+            </div>
 
             <div>
 
@@ -137,37 +151,37 @@
                 <table class="w-full text-left text-sm">
 
                     <thead class="bg-slate-800/40 text-xs tracking-wider text-slate-400 uppercase">
-                        <tr>
-                            <th scope="col" class="px-6 py-4">Recorded At</th>
-                            <th scope="col" class="px-6 py-4 text-right">Mileage</th>
-                        </tr>
+                    <tr>
+                        <th scope="col" class="px-6 py-4">Recorded At</th>
+                        <th scope="col" class="px-6 py-4 text-right">Mileage</th>
+                    </tr>
                     </thead>
 
                     <tbody class="divide-y divide-slate-800">
 
-                        {% for entry in vehicle.odometer_entries.all %}
+                    {% for entry in vehicle.odometer_entries.all %}
 
-                            <tr class="transition hover:bg-slate-800/40">
+                        <tr class="transition hover:bg-slate-800/40">
 
-                                <td class="px-6 py-5 text-slate-300">
-                                    {{ entry.recorded_at|date:"d M Y, H:i" }}
-                                </td>
+                            <td class="px-6 py-5 text-slate-300">
+                                {{ entry.recorded_at|date:"d M Y, H:i" }}
+                            </td>
 
-                                <td class="px-6 py-5 text-right font-semibold text-slate-100">
-                                    {{ entry.mileage|format_mileage }}
-                                </td>
+                            <td class="px-6 py-5 text-right font-semibold text-slate-100">
+                                {{ entry.mileage|format_mileage }}
+                            </td>
 
-                            </tr>
+                        </tr>
 
-                        {% empty %}
+                    {% empty %}
 
-                            <tr>
-                                <td colspan="2" class="px-6 py-10 text-center text-slate-500">
-                                    No odometer readings yet.
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="2" class="px-6 py-10 text-center text-slate-500">
+                                No odometer readings yet.
+                            </td>
+                        </tr>
 
-                        {% endfor %}
+                    {% endfor %}
 
                     </tbody>
 
@@ -178,7 +192,8 @@
         </section>
 
         <!-- DANGER ZONE -->
-        <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-900/60 bg-rose-950/10 p-6">
+        <section
+                class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-900/60 bg-rose-950/10 p-6">
 
             <div>
                 <h2 class="font-semibold text-rose-400">
