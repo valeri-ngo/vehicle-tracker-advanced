@@ -1,109 +1,93 @@
 {% extends "app_base.html" %}
 
-{% block title %}
-    {% if object %}Edit{% else %}Add{% endif %} Service Record | Vehicle Tracker
-{% endblock title %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Service Record | Vehicle Tracker{% endblock title %}
 
 {% block content %}
-    <div class="mx-auto max-w-3xl space-y-8">
+<div class="mx-auto max-w-7xl space-y-6">
+    <a href="{% url 'maintenance:service-record-list' vehicle.pk %}"
+       class="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-blue-400">
+        <span aria-hidden="true">&larr;</span> Service History
+    </a>
 
-        <a href="{% url 'maintenance:service-record-list' vehicle.pk %}"
-           class="text-sm text-slate-400 transition hover:text-blue-400">
-            &larr; Back to Service History
-        </a>
+    <header class="relative isolate overflow-hidden rounded-3xl border border-blue-500/25 bg-linear-to-br from-blue-950/60 via-slate-900 to-slate-950 p-6 sm:p-8">
+        <div class="pointer-events-none absolute -top-24 -right-16 -z-10 size-64 rounded-full bg-blue-500/10 blur-3xl" aria-hidden="true"></div>
+        <div class="flex flex-wrap items-center justify-between gap-6">
+            <div class="min-w-0">
+                <p class="text-xs font-semibold tracking-[0.2em] text-blue-400 uppercase">Digital service book</p>
+                <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    {% if object %}Edit service record{% else %}Record completed service{% endif %}
+                </h1>
+                <p class="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">Keep a detailed history of completed repairs, servicing and maintenance costs.</p>
+            </div>
+            <div class="flex min-w-0 items-center gap-4 rounded-2xl border border-slate-700/80 bg-slate-950/50 p-4">
+                <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 8 2-5h10l2 5M5 18v3m14-3v3M6 12h2m8 0h2"/><rect x="3" y="8" width="18" height="10" rx="3"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-semibold tracking-widest text-slate-400 uppercase">Selected vehicle</p>
+                    <p class="mt-1 break-words font-semibold text-white">{{ vehicle.brand }} {{ vehicle.model }}</p>
+                    <p class="mt-1 text-xs text-blue-300">{{ vehicle.year }} &middot; {{ vehicle.current_mileage }} km</p>
+                </div>
+            </div>
+        </div>
+    </header>
 
-        <div class="border-l-4 border-blue-500 pl-5">
+    <form method="post" class="space-y-6" id="service-record-form">
+        {% csrf_token %}
+        {% for field in form.hidden_fields %}
+            {{ field }}
+            {% if field.errors %}<div role="alert" class="text-sm text-rose-400">{{ field.errors }}</div>{% endif %}
+        {% endfor %}
+        {% if form.non_field_errors %}
+            <div role="alert" class="rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-300">{{ form.non_field_errors }}</div>
+        {% endif %}
 
-            <h1 class="text-3xl font-bold text-white">
-                {% if object %}
-                    Edit Service Record
-                {% else %}
-                    Add Service Record
-                {% endif %}
-            </h1>
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <div class="min-w-0 space-y-6">
+                <section class="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/60">
+                    <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-5 sm:px-6">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-sm font-bold text-blue-300">01</span>
+                        <div><h2 class="font-semibold text-white">Service information</h2><p class="mt-1 text-xs text-slate-400">Describe the completed work.</p></div>
+                    </div>
+                    <div class="space-y-5 p-5 sm:p-6">
+                        {% include "components/form-field.html" with field=form.service_type only %}
+                        <div class="[&_textarea]:h-32 [&_textarea]:min-h-24 [&_textarea]:resize-y">
+                            {% include "components/form-field.html" with field=form.description only %}
+                        </div>
+                    </div>
+                </section>
 
-            <p class="mt-2 text-sm text-slate-400">
-                {{ vehicle.brand }} {{ vehicle.model }}
-            </p>
+                <section class="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/60">
+                    <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-5 sm:px-6">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-sm font-bold text-blue-300">02</span>
+                        <div><h2 class="font-semibold text-white">Service details</h2><p class="mt-1 text-xs text-slate-400">Record the date, mileage and cost of the service.</p></div>
+                    </div>
+                    <div class="space-y-5 p-5 sm:p-6">
+                        {% include "components/form-field.html" with field=form.service_date only %}
+                        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+                            {% include "components/form-field.html" with field=form.mileage only %}
+                            {% include "components/form-field.html" with field=form.cost only %}
+                        </div>
+                        <div class="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 text-xs leading-relaxed text-blue-200">
+                            <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v1"/></svg>
+                            <p>Use the actual service date and the odometer reading at the time of service.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
 
+            {% include "components/maintenance-picker.html" with field=form.maintenance_items only %}
         </div>
 
-        <section class="rounded-2xl border border-slate-700 bg-slate-900/60 p-6 sm:p-8">
-
-            <form method="post" class="space-y-6">
-
-                {% csrf_token %}
-
-                {% if form.non_field_errors %}
-                    <div role="alert"
-                         class="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-300">
-                        {{ form.non_field_errors }}
-                    </div>
-                {% endif %}
-
-                {% for field in form %}
-
-                    {% if field.is_hidden %}
-                        {{ field }}
-
-                    {% elif field.name == "maintenance_items" %}
-
-                        <details class="rounded-xl border border-slate-700 bg-slate-800/30 p-5"
-                                 {% if field.errors %}open{% endif %}>
-
-                            <summary class="cursor-pointer text-sm font-semibold text-blue-400">
-                                Select Maintenance Items (Optional)
-                            </summary>
-
-                            <div class="mt-4 space-y-3 text-sm text-slate-300">
-
-                                <div class="text-rose-400">
-                                    {{ field.errors }}
-                                </div>
-
-                                {{ field }}
-
-                                {% if field.help_text %}
-                                    <p class="text-xs text-slate-400">
-                                        {{ field.help_text }}
-                                    </p>
-                                {% endif %}
-
-                            </div>
-
-                        </details>
-
-                    {% else %}
-
-                        {% include "components/form-field.html" with field=field only %}
-
-                    {% endif %}
-
-                {% endfor %}
-
-                <div class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
-
-                    <a href="{% url 'maintenance:service-record-list' vehicle.pk %}"
-                       class="rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-white">
-                        Cancel
-                    </a>
-
-                    <button type="submit"
-                            class="cursor-pointer rounded-xl border border-blue-400 bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500">
-
-                        {% if object %}
-                            Save Changes
-                        {% else %}
-                            Add Service Record
-                        {% endif %}
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-    </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700/80 bg-slate-900/60 p-5 sm:p-6">
+            <p class="text-xs text-slate-400">Review the service details and selected operations before saving.</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="{% url 'maintenance:service-record-list' vehicle.pk %}" class="rounded-xl border border-slate-600 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-white">Cancel</a>
+                <button type="submit" class="cursor-pointer rounded-xl border border-blue-400/40 bg-linear-to-br from-blue-500 to-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/15 transition hover:from-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">{% if object %}Save changes{% else %}Add service record{% endif %} <span aria-hidden="true">&rarr;</span></button>
+            </div>
+        </div>
+    </form>
+</div>
 {% endblock content %}
