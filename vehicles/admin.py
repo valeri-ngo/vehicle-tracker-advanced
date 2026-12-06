@@ -19,6 +19,7 @@ class VehicleAdmin(SuperuserOnlyAdminMixin, ModelAdmin):
         "brand",
         "model",
         "year",
+        "registration_number",
         "owner",
         "current_mileage",
         "created_at",
@@ -33,6 +34,8 @@ class VehicleAdmin(SuperuserOnlyAdminMixin, ModelAdmin):
     search_fields = (
         "brand",
         "model",
+        "registration_number",
+        "vin",
         "owner__username",
         "owner__email",
     )
@@ -73,6 +76,8 @@ class VehicleAdmin(SuperuserOnlyAdminMixin, ModelAdmin):
             "brand",
             "model",
             "year",
+            "registration_number",
+            "vin",
         }
 
         update_fields: list[str] = [

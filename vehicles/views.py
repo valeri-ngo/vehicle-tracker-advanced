@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import QuerySet
 from django.forms.models import ModelForm
 from django.http import HttpResponse
@@ -10,7 +10,12 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, UpdateView
 from django.views.generic.list import ListView
 
-from common.mixins import OwnedObjectMixin, SubscriptionQuotaMixin, VehicleCreateMixin
+from common.mixins import (
+    OwnedObjectMixin,
+    SubscriptionQuotaMixin,
+    UserFormKwargsMixin,
+    VehicleCreateMixin,
+)
 from common.quotas import get_subscription_limit
 
 from .forms import OdometerEntryForm, VehicleCreateForm, VehicleUpdateForm
@@ -18,6 +23,25 @@ from .models import OdometerEntry, Vehicle
 from .validators import validate_odometer_entry
 
 # ------------------------- VEHICLES -------------------------
+
+
+def handle_vehicle_identity_conflict(form: ModelForm, error: IntegrityError) -> bool:
+    diag = getattr(error.__cause__, "diag", None)
+    constraint_name = getattr(diag, "constraint_name", None)
+
+    if constraint_name == "unique_vehicle_vin_per_owner":
+        form.add_error("vin", "A vehicle with this VIN already exists in your account.")
+
+        return True
+
+    if constraint_name == "unique_vehicle_registration_per_owner":
+        form.add_error(
+            "registration_number",
+            "A vehicle with this registration number already exists in your account.",
+        )
+
+        return True
+    return False
 
 
 class VehicleListView(
@@ -39,6 +63,7 @@ class VehicleListView(
 class VehicleCreateView(
     LoginRequiredMixin,
     SubscriptionQuotaMixin,
+    UserFormKwargsMixin,
     CreateView,
 ):
     """Handle vehicle registration within the user's subscription limits.
@@ -99,16 +124,22 @@ class VehicleCreateView(
 
         form.instance.owner = self.request.user
 
-        with transaction.atomic():
-            response = super().form_valid(form)
+        try:
+            with transaction.atomic():
+                response = super().form_valid(form)
 
-            if self.object is None:
-                return response
+                if self.object is None:
+                    return response
 
-            vehicle = self.object
-            assert isinstance(vehicle, Vehicle)
+                vehicle = self.object
+                assert isinstance(vehicle, Vehicle)
 
-            self._create_initial_odometer_entry(vehicle)
+                self._create_initial_odometer_entry(vehicle)
+
+        except IntegrityError as error:
+            if handle_vehicle_identity_conflict(form, error):
+                return self.form_invalid(form)
+            raise
 
         return response
 
@@ -132,6 +163,7 @@ class VehicleDetailView(
 class VehicleUpdateView(
     LoginRequiredMixin,
     OwnedObjectMixin,
+    UserFormKwargsMixin,
     UpdateView,
 ):
     """Update the details of a vehicle owned by the current user."""
@@ -141,7 +173,7 @@ class VehicleUpdateView(
     template_name = "vehicles/vehicle_form.html"
     success_url = reverse_lazy("vehicles:vehicle-list")
 
-    def form_valid(self, form: ModelForm) -> HttpResponseRedirect:
+    def form_valid(self, form: ModelForm) -> HttpResponse:
         """Persist only vehicle identification fields.
 
         Avoid overwriting mileage changes made by concurrent odometer
@@ -150,7 +182,23 @@ class VehicleUpdateView(
 
         self.object = form.save(commit=False)
 
-        self.object.save(update_fields=("brand", "model", "year", "catalog_engine"))
+        try:
+            with transaction.atomic():
+                self.object.save(
+                    update_fields=(
+                        "brand",
+                        "model",
+                        "registration_number",
+                        "vin",
+                        "year",
+                        "catalog_engine",
+                    )
+                )
+
+        except IntegrityError as error:
+            if handle_vehicle_identity_conflict(form, error):
+                return self.form_invalid(form)
+            raise
 
         return HttpResponseRedirect(self.get_success_url())
 

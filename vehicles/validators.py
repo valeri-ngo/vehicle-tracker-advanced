@@ -1,4 +1,7 @@
 from datetime import datetime
+from os import replace
+
+from accounts.models import Account
 
 from .models import Vehicle
 
@@ -66,3 +69,63 @@ def _validate_adjacent_mileage(
         errors.append(("mileage", "Mileage cannot be higher than the next one."))
 
     return errors
+
+
+def normalize_vin(vin: str) -> str:
+
+    vin = vin.strip().upper()
+
+    return vin
+
+
+def normalize_registration_number(registration_number: str) -> str:
+    normalized_registration_number = (
+        registration_number.strip().upper().replace("-", "").replace(" ", "")
+    )
+    return normalized_registration_number
+
+
+def validate_unique_vin(
+    vin: str,
+    owner: Account,
+    vehicle_pk: int | None = None,
+) -> bool:
+
+    if not vin:
+        return True
+
+    vin_exists = (
+        Vehicle.objects.filter(
+            owner=owner,
+            vin__iexact=vin,
+        )
+        .exclude(
+            pk=vehicle_pk,
+        )
+        .exists()
+    )
+
+    return not vin_exists
+
+
+def validate_unique_registration_number(
+    registration_number: str,
+    owner: Account,
+    vehicle_pk: int | None = None,
+) -> bool:
+
+    if not registration_number:
+        return True
+
+    registration_number_exists = (
+        Vehicle.objects.filter(
+            owner=owner,
+            registration_number__iexact=registration_number,
+        )
+        .exclude(
+            pk=vehicle_pk,
+        )
+        .exists()
+    )
+
+    return not registration_number_exists

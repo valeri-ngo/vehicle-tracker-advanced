@@ -9,7 +9,13 @@ from catalog.models import VehicleBrand, VehicleEngine, VehicleGeneration, Vehic
 from common.quotas import get_subscription_limit
 
 from .models import OdometerEntry, Vehicle
-from .validators import validate_odometer_entry
+from .validators import (
+    normalize_registration_number,
+    normalize_vin,
+    validate_odometer_entry,
+    validate_unique_registration_number,
+    validate_unique_vin,
+)
 
 
 class VehicleIdentityForm(forms.ModelForm):
@@ -54,11 +60,14 @@ class VehicleIdentityForm(forms.ModelForm):
             "brand",
             "model",
             "year",
+            "registration_number",
+            "vin",
             "catalog_engine",
         )
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, user: Account, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.user = user
 
         self.fields["brand"].required = False
         self.fields["model"].required = False
@@ -160,6 +169,30 @@ class VehicleIdentityForm(forms.ModelForm):
                     generation__model_id=model.pk,
                     generation__model__brand_id=brand.pk,
                 )
+
+    def clean_vin(self) -> str:
+        vin = normalize_vin(self.cleaned_data["vin"])
+
+        if not validate_unique_vin(vin, self.user, self.instance.pk):
+            raise forms.ValidationError(
+                "A vehicle with this VIN already exists in your account."
+            )
+
+        return vin
+
+    def clean_registration_number(self) -> str:
+        registration_number = normalize_registration_number(
+            self.cleaned_data["registration_number"]
+        )
+
+        if not validate_unique_registration_number(
+            registration_number, self.user, self.instance.pk
+        ):
+            raise forms.ValidationError(
+                "A vehicle with this registration number already exists in your account."
+            )
+
+        return registration_number
 
     def clean(self) -> dict[str, Any]:
         cleaned_data = super().clean()
@@ -330,6 +363,8 @@ class VehicleAdminForm(forms.ModelForm):
             "brand",
             "model",
             "year",
+            "registration_number",
+            "vin",
         )
 
     def clean_owner(self) -> Account:
@@ -351,3 +386,41 @@ class VehicleAdminForm(forms.ModelForm):
             )
 
         return owner
+
+    def _get_owner(self) -> Account | None:
+        if self.instance.pk is not None:
+            return self.instance.owner
+
+        return self.cleaned_data.get("owner")
+
+    def clean_vin(self) -> str:
+        vin = normalize_vin(self.cleaned_data["vin"])
+        owner = self._get_owner()
+
+        if owner is None:
+            return vin
+
+        if not validate_unique_vin(vin, owner, self.instance.pk):
+            raise forms.ValidationError(
+                "A vehicle with that VIN already exists for the selected owner."
+            )
+
+        return vin
+
+    def clean_registration_number(self) -> str:
+        registration_number = normalize_registration_number(
+            self.cleaned_data["registration_number"]
+        )
+        owner = self._get_owner()
+
+        if owner is None:
+            return registration_number
+
+        if not validate_unique_registration_number(
+            registration_number, owner, self.instance.pk
+        ):
+            raise forms.ValidationError(
+                "A vehicle with that registration number already exists."
+            )
+
+        return registration_number

@@ -87,7 +87,7 @@
                          class="grid gap-5 sm:grid-cols-2">
 
                         {% include "components/form-field.html" with field=form.brand required_hint=True only %}
-                        {% include "components/form-field.html" with field=form.model required_hint= True only %}
+                        {% include "components/form-field.html" with field=form.model required_hint=True only %}
                         {% include "components/form-field.html" with field=form.year only %}
 
                     </div>
@@ -119,6 +119,11 @@
 
                 {% endif %}
 
+                <div class="grid gap-5 sm:grid-cols-2">
+                    {% include "components/form-field.html" with field=form.registration_number only %}
+                    {% include "components/form-field.html" with field=form.vin only %}
+                </div>
+
                 {% if object %}
 
                     {% include "components/form-field.html" with field=form.display_mileage only %}
@@ -133,6 +138,8 @@
                 <div class="flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-5">
 
                     <a href="
+
+
 
 
 

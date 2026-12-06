@@ -13,6 +13,8 @@ class VehicleSerializer(serializers.ModelSerializer):
             "brand",
             "model",
             "year",
+            "registration_number",
+            "vin",
             "current_mileage",
         )
 

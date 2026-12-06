@@ -4,189 +4,359 @@
 {% block title %}{{ vehicle.brand }} {{ vehicle.model }} | Vehicle Tracker{% endblock %}
 
 {% block content %}
-<div class="space-y-7">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 text-sm text-slate-400">
-        <a href="{% url 'vehicles:vehicle-list' %}" class="hover:text-blue-400">My Garage</a>
-        <span aria-hidden="true">/</span><span class="text-slate-200">Vehicle Details</span>
-    </nav>
+    <div class="space-y-7">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 text-sm text-slate-400">
+            <a href="{% url 'vehicles:vehicle-list' %}" class="hover:text-blue-400">My Garage</a>
+            <span aria-hidden="true">/</span><span class="text-slate-200">Vehicle Details</span>
+        </nav>
 
-    <!-- VEHICLE OVERVIEW -->
-    <section class="relative isolate overflow-hidden rounded-3xl border border-blue-500/25 bg-linear-to-br from-blue-950/60 via-slate-900 to-slate-950 p-6 sm:p-8">
-        <div class="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-3xl" aria-hidden="true"></div>
-        <div class="flex flex-wrap items-start justify-between gap-5">
-            <div class="min-w-0">
-                <p class="text-xs font-semibold tracking-[0.2em] text-blue-400 uppercase">Digital vehicle profile</p>
-                <h1 class="mt-3 break-words text-3xl font-bold tracking-tight text-white sm:text-4xl">{{ vehicle.brand }} {{ vehicle.model }}</h1>
-                <p class="mt-2 text-sm text-slate-400">{{ vehicle.year }}{% if vehicle.catalog_engine %} · {{ vehicle.catalog_engine.label }}{% endif %}</p>
-                <p class="mt-3 text-xs text-slate-500">Added {{ vehicle.created_at|date:"d M Y" }}</p>
+        <!-- VEHICLE OVERVIEW -->
+        <section
+                class="relative isolate overflow-hidden rounded-3xl border border-blue-500/25 bg-linear-to-br from-blue-950/60 via-slate-900 to-slate-950 p-6 sm:p-8">
+            <div class="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-blue-500/10 blur-3xl"
+                 aria-hidden="true"></div>
+            <div class="flex flex-wrap items-start justify-between gap-5">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold tracking-[0.2em] text-blue-400 uppercase">Digital vehicle
+                        profile</p>
+                    <h1 class="mt-3 break-words text-3xl font-bold tracking-tight text-white sm:text-4xl">{{ vehicle.brand }} {{ vehicle.model }}</h1>
+                    <p class="mt-2 text-sm text-slate-400">{{ vehicle.year }}{% if vehicle.catalog_engine %} ·
+                        {{ vehicle.catalog_engine.label }}{% endif %}</p>
+                    <p class="mt-3 text-xs text-slate-500">Added {{ vehicle.created_at|date:"d M Y" }}</p>
+                </div>
+                <a href="{% url 'vehicles:vehicle-update' vehicle.pk %}"
+                   class="rounded-xl border border-slate-600 bg-slate-900/70 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-blue-400">Edit
+                    Vehicle</a>
             </div>
-            <a href="{% url 'vehicles:vehicle-update' vehicle.pk %}" class="rounded-xl border border-slate-600 bg-slate-900/70 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-blue-400">Edit Vehicle</a>
-        </div>
-        <div class="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <a href="#odometer" class="rounded-2xl border border-blue-500/25 bg-blue-950/40 p-5 hover:border-blue-400/70">
-                <p class="text-xs font-semibold tracking-wider text-blue-300 uppercase">Current mileage</p>
-                <p class="mt-3 break-words text-2xl font-bold text-white tabular-nums">{{ vehicle.current_mileage|format_mileage }}</p>
-                <p class="mt-2 text-xs text-slate-400">Odometer history &darr;</p>
-            </a>
-            <a href="#service-history" class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
-                <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Service records</p>
-                <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.service_records.count }}</p>
-                <p class="mt-2 text-xs text-slate-400">Completed service history &darr;</p>
-            </a>
-            <a href="#maintenance" class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
-                <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Maintenance schedules</p>
-                <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.maintenance_schedules.count }}</p>
-                <p class="mt-2 text-xs text-slate-400">All planned and completed &darr;</p>
-            </a>
-            <a href="#documents" class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
-                <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Documents</p>
-                <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.documents.count }}</p>
-                <p class="mt-2 text-xs text-slate-400">Expiration dates &darr;</p>
-            </a>
-        </div>
-    </section>
-
-    <!-- TECHNICAL SPECIFICATIONS -->
-    <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-lg font-semibold text-white">Technical Specifications</h2><p class="mt-1 text-sm text-slate-400">Vehicle identification and engine configuration.</p></div>
-            {% if vehicle.catalog_engine %}
-                <span class="rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">Catalog vehicle</span>
-            {% else %}
-                <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">Manual entry</span>
-            {% endif %}
-        </div>
-        <dl class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-            <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Manufacturer</dt><dd class="mt-1 break-words font-semibold text-white">{{ vehicle.brand }}</dd></div>
-            <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Model</dt><dd class="mt-1 break-words font-semibold text-white">{{ vehicle.model }}</dd></div>
-            <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Production year</dt><dd class="mt-1 font-semibold text-white">{{ vehicle.year }}</dd></div>
-            {% if vehicle.catalog_engine %}
-                {% with engine=vehicle.catalog_engine %}
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Generation</dt><dd class="mt-1 break-words font-semibold text-white">{{ engine.generation.name }}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Body type</dt><dd class="mt-1 break-words font-semibold text-white">{{ engine.generation.body_type|default:"—" }}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Fuel type</dt><dd class="mt-1 break-words font-semibold text-white">{{ engine.fuel_type|default:"—" }}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Engine displacement</dt><dd class="mt-1 font-semibold text-white">{% if engine.displacement_cc is not None %}{{ engine.displacement_cc }} cc{% else %}—{% endif %}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Cylinders</dt><dd class="mt-1 font-semibold text-white">{{ engine.cylinders|default_if_none:"—" }}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Power</dt><dd class="mt-1 font-semibold text-blue-300">{% if engine.power_hp is not None %}{{ engine.power_hp|floatformat:"-1" }} hp{% else %}—{% endif %}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Torque</dt><dd class="mt-1 font-semibold text-blue-300">{% if engine.torque_nm is not None %}{{ engine.torque_nm|floatformat:"-1" }} Nm{% else %}—{% endif %}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Transmission</dt><dd class="mt-1 break-words font-semibold text-white">{{ engine.transmission|default:"—" }}</dd></div>
-                    <div class="rounded-xl bg-slate-950/65 p-4"><dt class="text-xs text-slate-400">Drivetrain</dt><dd class="mt-1 break-words font-semibold text-white">{{ engine.drivetrain|default:"—" }}</dd></div>
-                {% endwith %}
-            {% endif %}
-        </dl>
-        {% if not vehicle.catalog_engine %}<p class="mt-4 text-sm text-slate-400">This vehicle was entered manually. Detailed engine specifications are not available.</p>{% endif %}
-    </section>
-
-    <!-- SERVICE HISTORY -->
-    <section id="service-history" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
-            <div><h2 class="text-lg font-semibold text-white">Service History</h2><p class="mt-1 text-sm text-slate-400">Latest five completed service records.</p></div>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{% url 'maintenance:service-record-list' vehicle.pk %}" class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
-                <a href="{% url 'maintenance:service-record-create' vehicle.pk %}" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+ Add Service</a>
+            <div class="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <a href="#odometer"
+                   class="rounded-2xl border border-blue-500/25 bg-blue-950/40 p-5 hover:border-blue-400/70">
+                    <p class="text-xs font-semibold tracking-wider text-blue-300 uppercase">Current mileage</p>
+                    <p class="mt-3 break-words text-2xl font-bold text-white tabular-nums">{{ vehicle.current_mileage|format_mileage }}</p>
+                    <p class="mt-2 text-xs text-slate-400">Odometer history &darr;</p>
+                </a>
+                <a href="#service-history"
+                   class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
+                    <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Service records</p>
+                    <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.service_records.count }}</p>
+                    <p class="mt-2 text-xs text-slate-400">Completed service history &darr;</p>
+                </a>
+                <a href="#maintenance"
+                   class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
+                    <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Maintenance schedules</p>
+                    <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.maintenance_schedules.count }}</p>
+                    <p class="mt-2 text-xs text-slate-400">All planned and completed &darr;</p>
+                </a>
+                <a href="#documents"
+                   class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 hover:border-blue-400/70">
+                    <p class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Documents</p>
+                    <p class="mt-3 text-2xl font-bold text-white tabular-nums">{{ vehicle.documents.count }}</p>
+                    <p class="mt-2 text-xs text-slate-400">Expiration dates &darr;</p>
+                </a>
             </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-800/40 text-xs uppercase text-slate-400"><tr><th scope="col" class="px-6 py-3">Service</th><th scope="col" class="whitespace-nowrap px-6 py-3">Date</th><th scope="col" class="whitespace-nowrap px-6 py-3">Mileage</th><th scope="col" class="px-6 py-3 text-right">Cost</th></tr></thead>
-                <tbody class="divide-y divide-slate-800">
+        </section>
+
+        <!-- TECHNICAL SPECIFICATIONS -->
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-lg font-semibold text-white">Technical Specifications</h2>
+                    <p class="mt-1 text-sm text-slate-400">Vehicle identification and engine configuration.</p></div>
+                {% if vehicle.catalog_engine %}
+                    <span class="rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">Catalog vehicle</span>
+                {% else %}
+                    <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-400">Manual entry</span>
+                {% endif %}
+            </div>
+            <dl class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+                <div class="rounded-xl bg-slate-950/65 p-4">
+                    <dt class="text-xs text-slate-400">Manufacturer</dt>
+                    <dd class="mt-1 break-words font-semibold text-white">{{ vehicle.brand }}</dd>
+                </div>
+                <div class="rounded-xl bg-slate-950/65 p-4">
+                    <dt class="text-xs text-slate-400">Model</dt>
+                    <dd class="mt-1 break-words font-semibold text-white">{{ vehicle.model }}</dd>
+                </div>
+                <div class="rounded-xl bg-slate-950/65 p-4">
+                    <dt class="text-xs text-slate-400">Production year</dt>
+                    <dd class="mt-1 font-semibold text-white">{{ vehicle.year }}</dd>
+                </div>
+                <div class="rounded-xl bg-slate-950/65 p-4">
+                    <dt class="text-xs text-slate-400">Registration number</dt>
+                    <dd class="mt-1 break-words font-semibold text-white">{{ vehicle.registration_number|default:"—" }}</dd>
+                </div>
+                <div class="rounded-xl bg-slate-950/65 p-4">
+                    <dt class="text-xs text-slate-400">VIN</dt>
+                    <dd class="mt-1 break-all font-mono font-semibold text-white">{{ vehicle.vin|default:"—" }}</dd>
+                </div>
+                {% if vehicle.catalog_engine %}
+                    {% with engine=vehicle.catalog_engine %}
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Generation</dt>
+                            <dd class="mt-1 break-words font-semibold text-white">{{ engine.generation.name }}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Body type</dt>
+                            <dd class="mt-1 break-words font-semibold text-white">{{ engine.generation.body_type|default:"—" }}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Fuel type</dt>
+                            <dd class="mt-1 break-words font-semibold text-white">{{ engine.fuel_type|default:"—" }}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Engine displacement</dt>
+                            <dd class="mt-1 font-semibold text-white">
+                                {% if engine.displacement_cc is not None %}{{ engine.displacement_cc }} cc{% else %}
+                                    —{% endif %}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Cylinders</dt>
+                            <dd class="mt-1 font-semibold text-white">{{ engine.cylinders|default_if_none:"—" }}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Power</dt>
+                            <dd class="mt-1 font-semibold text-blue-300">
+                                {% if engine.power_hp is not None %}{{ engine.power_hp|floatformat:"-1" }} hp{% else %}
+                                    —{% endif %}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Torque</dt>
+                            <dd class="mt-1 font-semibold text-blue-300">
+                                {% if engine.torque_nm is not None %}{{ engine.torque_nm|floatformat:"-1" }}
+                                    Nm{% else %}
+                                    —{% endif %}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Transmission</dt>
+                            <dd class="mt-1 break-words font-semibold text-white">{{ engine.transmission|default:"—" }}</dd>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/65 p-4">
+                            <dt class="text-xs text-slate-400">Drivetrain</dt>
+                            <dd class="mt-1 break-words font-semibold text-white">{{ engine.drivetrain|default:"—" }}</dd>
+                        </div>
+                    {% endwith %}
+                {% endif %}
+            </dl>
+            {% if not vehicle.catalog_engine %}
+                <p class="mt-4 text-sm text-slate-400">This vehicle was entered manually. Detailed engine specifications
+                    are not available.</p>{% endif %}
+        </section>
+
+        <!-- SERVICE HISTORY -->
+        <section id="service-history"
+                 class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
+                <div><h2 class="text-lg font-semibold text-white">Service History</h2>
+                    <p class="mt-1 text-sm text-slate-400">Latest five completed service records.</p></div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{% url 'maintenance:service-record-list' vehicle.pk %}"
+                       class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
+                    <a href="{% url 'maintenance:service-record-create' vehicle.pk %}"
+                       class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+
+                        Add Service</a>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-800/40 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Service</th>
+                        <th scope="col" class="whitespace-nowrap px-6 py-3">Date</th>
+                        <th scope="col" class="whitespace-nowrap px-6 py-3">Mileage</th>
+                        <th scope="col" class="px-6 py-3 text-right">Cost</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
                     {% for record in vehicle.service_records.all|slice:":5" %}
                         <tr class="hover:bg-slate-800/40">
-                            <td class="min-w-48 px-6 py-4"><a href="{% url 'maintenance:service-record-detail' record.pk %}" class="font-semibold text-blue-300 hover:underline">{{ record.get_service_type_display }}</a>{% if record.description %}<p class="mt-1 max-w-xs break-words text-xs text-slate-400">{{ record.description|truncatechars:80 }}</p>{% endif %}</td>
+                            <td class="min-w-48 px-6 py-4"><a
+                                    href="{% url 'maintenance:service-record-detail' record.pk %}"
+                                    class="font-semibold text-blue-300 hover:underline">{{ record.get_service_type_display }}</a>
+                                {% if record.description %}
+                                    <p class="mt-1 max-w-xs break-words text-xs text-slate-400">{{ record.description|truncatechars:80 }}</p>{% endif %}
+                            </td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ record.service_date|date:"d M Y" }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ record.mileage|format_mileage }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-white">{{ record.cost|format_currency }}</td>
                         </tr>
-                    {% empty %}<tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">No service records yet. Start your digital service history.</td></tr>{% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- MAINTENANCE SCHEDULES -->
-    <section id="maintenance" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
-            <div><h2 class="text-lg font-semibold text-white">Maintenance Planner</h2><p class="mt-1 text-sm text-slate-400">Five most recently created schedules.</p></div>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{% url 'maintenance:maintenance-schedule-list' vehicle.pk %}" class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
-                {% if perms.maintenance.manage_maintenance_schedules %}
-                    <a href="{% url 'maintenance:maintenance-schedule-create' vehicle.pk %}" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+ Add Schedule</a>
-                {% else %}<span class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-400">Scheduling restricted</span>{% endif %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-slate-400">No service records yet. Start
+                                your digital service history.
+                            </td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-800/40 text-xs uppercase text-slate-400"><tr><th scope="col" class="px-6 py-3">Service</th><th scope="col" class="whitespace-nowrap px-6 py-3">Due date</th><th scope="col" class="whitespace-nowrap px-6 py-3">Due mileage</th><th scope="col" class="px-6 py-3">Status</th></tr></thead>
-                <tbody class="divide-y divide-slate-800">
+        </section>
+
+        <!-- MAINTENANCE SCHEDULES -->
+        <section id="maintenance"
+                 class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
+                <div><h2 class="text-lg font-semibold text-white">Maintenance Planner</h2>
+                    <p class="mt-1 text-sm text-slate-400">Five most recently created schedules.</p></div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{% url 'maintenance:maintenance-schedule-list' vehicle.pk %}"
+                       class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
+                    {% if perms.maintenance.manage_maintenance_schedules %}
+                        <a href="{% url 'maintenance:maintenance-schedule-create' vehicle.pk %}"
+                           class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+
+                            Add Schedule</a>
+                    {% else %}
+                        <span class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-400">Scheduling restricted</span>{% endif %}
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-800/40 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Service</th>
+                        <th scope="col" class="whitespace-nowrap px-6 py-3">Due date</th>
+                        <th scope="col" class="whitespace-nowrap px-6 py-3">Due mileage</th>
+                        <th scope="col" class="px-6 py-3">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
                     {% for schedule in vehicle.maintenance_schedules.all|slice:":5" %}
                         <tr class="hover:bg-slate-800/40">
-                            <td class="min-w-48 px-6 py-4"><a href="{% url 'maintenance:maintenance-schedule-detail' schedule.pk %}" class="font-semibold text-blue-300 hover:underline">{{ schedule.get_service_type_display }}</a>{% if schedule.description %}<p class="mt-1 max-w-xs break-words text-xs text-slate-400">{{ schedule.description|truncatechars:80 }}</p>{% endif %}</td>
+                            <td class="min-w-48 px-6 py-4"><a
+                                    href="{% url 'maintenance:maintenance-schedule-detail' schedule.pk %}"
+                                    class="font-semibold text-blue-300 hover:underline">{{ schedule.get_service_type_display }}</a>
+                                {% if schedule.description %}
+                                    <p class="mt-1 max-w-xs break-words text-xs text-slate-400">{{ schedule.description|truncatechars:80 }}</p>{% endif %}
+                            </td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ schedule.due_date|date:"d M Y"|default:"—" }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ schedule.due_mileage|format_mileage }}</td>
                             <td class="whitespace-nowrap px-6 py-4">{% maintenance_status schedule %}</td>
                         </tr>
-                    {% empty %}<tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">No scheduled services yet.</td></tr>{% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-4 text-xs text-slate-400"><span>Reusable service operations are managed in your account checklist.</span><a href="{% url 'maintenance:maintenance-item-list' %}" class="font-medium text-blue-300 hover:underline">Open Checklist &rarr;</a></div>
-    </section>
-
-    <!-- DOCUMENTS -->
-    <section id="documents" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
-            <div><h2 class="text-lg font-semibold text-white">Vehicle Documents</h2><p class="mt-1 text-sm text-slate-400">First five documents by expiration date.</p></div>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{% url 'documents:vehicle-document-list' vehicle.pk %}" class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
-                <a href="{% url 'documents:vehicle-document-create' vehicle.pk %}" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+ Add Document</a>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-slate-400">No scheduled services yet.
+                            </td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-800/40 text-xs uppercase text-slate-400"><tr><th scope="col" class="px-6 py-3">Document</th><th scope="col" class="whitespace-nowrap px-6 py-3">Expires on</th><th scope="col" class="px-6 py-3">Reminder</th><th scope="col" class="px-6 py-3">Status</th></tr></thead>
-                <tbody class="divide-y divide-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-4 text-xs text-slate-400">
+                <span>Reusable service operations are managed in your account checklist.</span><a
+                    href="{% url 'maintenance:maintenance-item-list' %}"
+                    class="font-medium text-blue-300 hover:underline">Open Checklist &rarr;</a></div>
+        </section>
+
+        <!-- DOCUMENTS -->
+        <section id="documents"
+                 class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
+                <div><h2 class="text-lg font-semibold text-white">Vehicle Documents</h2>
+                    <p class="mt-1 text-sm text-slate-400">First five documents by expiration date.</p></div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{% url 'documents:vehicle-document-list' vehicle.pk %}"
+                       class="text-sm font-medium text-slate-300 hover:text-blue-300">View all &rarr;</a>
+                    <a href="{% url 'documents:vehicle-document-create' vehicle.pk %}"
+                       class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+
+                        Add Document</a>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-800/40 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Document</th>
+                        <th scope="col" class="whitespace-nowrap px-6 py-3">Expires on</th>
+                        <th scope="col" class="px-6 py-3">Reminder</th>
+                        <th scope="col" class="px-6 py-3">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
                     {% for document in vehicle.documents.all|slice:":5" %}
                         <tr class="hover:bg-slate-800/40">
-                            <td class="min-w-40 px-6 py-4"><a href="{% url 'documents:vehicle-document-detail' document.pk %}" class="font-semibold text-blue-300 hover:underline">{{ document.get_document_type_display }}</a></td>
+                            <td class="min-w-40 px-6 py-4"><a
+                                    href="{% url 'documents:vehicle-document-detail' document.pk %}"
+                                    class="font-semibold text-blue-300 hover:underline">{{ document.get_document_type_display }}</a>
+                            </td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ document.expires_on|date:"d M Y" }}</td>
-                            <td class="whitespace-nowrap px-6 py-4 text-slate-300">{% if document.notifications_enabled %}{{ document.reminder_days_before }} days before{% else %}Disabled{% endif %}</td>
-                            <td class="whitespace-nowrap px-6 py-4">{% if document.is_expired %}<span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-400">Expired</span>{% elif document.reminder_due %}<span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">Reminder due</span>{% else %}<span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">Valid</span>{% endif %}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-slate-300">
+                                {% if document.notifications_enabled %}{{ document.reminder_days_before }} days
+                                    before{% else %}Disabled{% endif %}</td>
+                            <td class="whitespace-nowrap px-6 py-4">{% if document.is_expired %}
+                                <span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-400">Expired</span>{% elif document.reminder_due %}
+                                <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">Reminder due</span>{% else %}
+                                <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">Valid</span>{% endif %}
+                            </td>
                         </tr>
-                    {% empty %}<tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">No documents added yet.</td></tr>{% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-slate-400">No documents added yet.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-    <!-- ODOMETER HISTORY -->
-    <section id="odometer" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
-            <div><h2 class="text-lg font-semibold text-white">Odometer History</h2><p class="mt-1 text-sm text-slate-400">Latest five mileage readings.</p></div>
-            <a href="{% url 'vehicles:odometer-create' vehicle.pk %}" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+ Add Reading</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-800/40 text-xs uppercase text-slate-400"><tr><th scope="col" class="px-6 py-3">Recorded at</th><th scope="col" class="px-6 py-3 text-right">Mileage</th></tr></thead>
-                <tbody class="divide-y divide-slate-800">
+        <!-- ODOMETER HISTORY -->
+        <section id="odometer" class="scroll-mt-24 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
+                <div><h2 class="text-lg font-semibold text-white">Odometer History</h2>
+                    <p class="mt-1 text-sm text-slate-400">Latest five mileage readings.</p></div>
+                <a href="{% url 'vehicles:odometer-create' vehicle.pk %}"
+                   class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">+ Add
+                    Reading</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-800/40 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">Recorded at</th>
+                        <th scope="col" class="px-6 py-3 text-right">Mileage</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
                     {% for entry in vehicle.odometer_entries.all|slice:":5" %}
-                        <tr><td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ entry.recorded_at|date:"d M Y, H:i" }}</td><td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-white">{{ entry.mileage|format_mileage }}</td></tr>
-                    {% empty %}<tr><td colspan="2" class="px-6 py-10 text-center text-slate-400">No odometer readings yet.</td></tr>{% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% if vehicle.odometer_entries.count > 5 %}
-            <details class="border-t border-slate-800">
-                <summary class="cursor-pointer px-6 py-4 text-sm font-medium text-blue-300 hover:text-blue-200">Show older readings</summary>
-                <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="sr-only"><tr><th scope="col">Recorded at</th><th scope="col">Mileage</th></tr></thead><tbody class="divide-y divide-slate-800">
-                    {% for entry in vehicle.odometer_entries.all|slice:"5:" %}<tr><td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ entry.recorded_at|date:"d M Y, H:i" }}</td><td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-white">{{ entry.mileage|format_mileage }}</td></tr>{% endfor %}
-                </tbody></table></div>
-            </details>
-        {% endif %}
-    </section>
+                        <tr>
+                            <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ entry.recorded_at|date:"d M Y, H:i" }}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-white">{{ entry.mileage|format_mileage }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2" class="px-6 py-10 text-center text-slate-400">No odometer readings yet.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if vehicle.odometer_entries.count > 5 %}
+                <details class="border-t border-slate-800">
+                    <summary class="cursor-pointer px-6 py-4 text-sm font-medium text-blue-300 hover:text-blue-200">Show
+                        older readings
+                    </summary>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="sr-only">
+                            <tr>
+                                <th scope="col">Recorded at</th>
+                                <th scope="col">Mileage</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                            {% for entry in vehicle.odometer_entries.all|slice:"5:" %}
+                                <tr>
+                                    <td class="whitespace-nowrap px-6 py-4 text-slate-300">{{ entry.recorded_at|date:"d M Y, H:i" }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-white">{{ entry.mileage|format_mileage }}</td>
+                                </tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            {% endif %}
+        </section>
 
-    <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-900/50 bg-rose-950/10 p-6">
-        <div><h2 class="font-semibold text-rose-400">Danger Zone</h2><p class="mt-2 text-sm text-slate-400">Permanently delete this vehicle and its associated records.</p></div>
-        <a href="{% url 'vehicles:vehicle-delete' vehicle.pk %}" class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-5 py-3 text-sm font-semibold text-rose-400 hover:bg-rose-500/20">Delete Vehicle</a>
-    </section>
-</div>
+        <section
+                class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-900/50 bg-rose-950/10 p-6">
+            <div><h2 class="font-semibold text-rose-400">Danger Zone</h2>
+                <p class="mt-2 text-sm text-slate-400">Permanently delete this vehicle and its associated records.</p>
+            </div>
+            <a href="{% url 'vehicles:vehicle-delete' vehicle.pk %}"
+               class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-5 py-3 text-sm font-semibold text-rose-400 hover:bg-rose-500/20">Delete
+                Vehicle</a>
+        </section>
+    </div>
 {% endblock content %}
