@@ -37,6 +37,25 @@
                     <div class="mt-5">
                         {% subscription_badge user %}
                     </div>
+                    <dl class="mt-5 space-y-2 text-sm">
+
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <dt class="text-slate-400">Email:</dt>
+                            <dd class="break-all text-slate-200">
+                                {{ user.email|default:"Not provided" }}
+                            </dd>
+                        </div>
+
+                        {% if user.phone_number %}
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <dt class="text-slate-400">Phone:</dt>
+                                <dd class="text-slate-200">
+                                    {{ user.phone_number }}
+                                </dd>
+                            </div>
+                        {% endif %}
+
+                    </dl>
                 </div>
 
                 <a href="{% url 'vehicles:vehicle-create' %}"
@@ -215,6 +234,11 @@
                     <p class="mt-1 text-xs text-slate-400">
                         Upcoming and overdue service operations
                     </p>
+
+                    <a href="{% url 'maintenance:maintenance-item-list' %}"
+                       class="mt-4 inline-flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/20">
+                        Manage maintenance items &rarr;
+                    </a>
                 </header>
 
                 <div class="divide-y divide-slate-800">

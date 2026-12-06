@@ -60,6 +60,8 @@
                 {{ service_record.description|default:"No description provided." }}
             </p>
 
+            {% include "components/maintenance-items-detail.html" with maintenance_items=service_record.maintenance_items.all heading="Performed Operations" only %}
+
             <div class="mt-8 flex flex-wrap justify-end gap-3 border-t border-slate-700 pt-6">
 
                 <a href="{% url 'maintenance:service-record-delete' service_record.pk %}"

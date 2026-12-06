@@ -3,7 +3,7 @@
 
 {% block layout %}
 
-    <main class="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-5 py-10 lg:pl-[40%]">
+    <main class="relative isolate flex flex-1 items-center justify-center overflow-hidden bg-slate-950 px-5 py-10 lg:pl-[40%]">
 
         <!-- BACKGROUND -->
         <div aria-hidden="true"
@@ -57,5 +57,8 @@
         </section>
 
     </main>
+
+    <!-- FOOTER -->
+    {% include "includes/footer.html" %}
 
 {% endblock layout %}
