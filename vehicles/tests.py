@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -475,3 +476,81 @@ class OdometerEntryAccessTests(TestCase):
             )
 
         self.assertEqual(total_entries, 4)
+
+
+class VehicleViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="test_user", password="test_pass_123"
+        )
+        self.user.groups.add(Group.objects.get(name="Free"))
+        self.client.force_login(self.user)
+
+    def test_vehicle_create_page_renders(self):
+        url = reverse("vehicles:vehicle-create")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "vehicles/vehicle_form.html")
+
+    def test_vehicle_update_page_renders(self):
+        vehicle = Vehicle.objects.create(
+            owner=self.user,
+            brand="BMW",
+            model="320d",
+            year=2018,
+            current_mileage=150_000,
+        )
+        url = reverse("vehicles:vehicle-update", kwargs={"pk": vehicle.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "vehicles/vehicle_form.html")
+
+    def test_vehicle_create_invalid_post(self):
+        url = reverse("vehicles:vehicle-create")
+        response = self.client.post(url, data={"brand": "BMW"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "vehicles/vehicle_form.html")
+        self.assertTrue(response.context["form"].errors)
+        vehicle_exists = Vehicle.objects.filter(owner=self.user).exists()
+        self.assertFalse(vehicle_exists)
+
+    def test_vehicle_update_invalid_post(self):
+        vehicle = Vehicle.objects.create(
+            owner=self.user,
+            brand="BMW",
+            model="320d",
+            year=2018,
+            current_mileage=150_000,
+        )
+        url = reverse("vehicles:vehicle-update", kwargs={"pk": vehicle.pk})
+        response = self.client.post(url, data={"year": 1500})
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "vehicles/vehicle_form.html")
+        self.assertIn("year", response.context["form"].errors)
+        vehicle.refresh_from_db()
+        self.assertEqual(vehicle.year, 2018)
+
+    def test_vehicle_update_cannot_change_current_mileage(self):
+        vehicle = Vehicle.objects.create(
+            owner=self.user,
+            brand="BMW",
+            model="320d",
+            year=2018,
+            current_mileage=150_000,
+        )
+        url = reverse("vehicles:vehicle-update", kwargs={"pk": vehicle.pk})
+        response = self.client.post(
+            url,
+            data={
+                "entry_mode": "manual",
+                "brand": "BMW",
+                "model": "330d",
+                "year": 2018,
+                "display_mileage": 100_000,
+                "current_mileage": 100_000,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        vehicle.refresh_from_db()
+        self.assertEqual(vehicle.model, "330d")
+        self.assertEqual(vehicle.current_mileage, 150_000)
