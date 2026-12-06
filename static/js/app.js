@@ -1,19 +1,21 @@
-document.querySelectorAll("[data-password-toggle]").forEach((button) => {
-    const input = document.getElementById(
-        button.dataset.passwordToggle
-    );
+function initializePasswordToggle() {
+    const buttons = document.querySelectorAll("[data-password-toggle]");
 
-    if (!input) {
-        return;
+    for (const button of buttons) {
+        const input = document.getElementById(button.dataset.passwordToggle);
+
+        if (!input) {
+            continue;
+        }
+        button.hidden = false;
+
+        button.addEventListener("click", function () {
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            button.textContent = isHidden ? "Hide" : "Show";
+            button.setAttribute("aria-pressed", String(isHidden));
+        });
     }
+}
 
-    button.hidden = false;
-
-    button.addEventListener("click", () => {
-        const isVisible = input.type === "password";
-
-        input.type = isVisible ? "text" : "password";
-        button.textContent = isVisible ? "Hide" : "Show";
-        button.setAttribute("aria-pressed", String(isVisible));
-    });
-});
+initializePasswordToggle();

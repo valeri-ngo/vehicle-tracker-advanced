@@ -1,25 +1,25 @@
-const authBackground = document.getElementById("auth-background");
+function initializeAuthBackground() {
+    const authBackground = document.getElementById("auth-background");
 
-if (authBackground) {
+    if (!authBackground) {
+        return;
+    }
+
     const images = authBackground.dataset.images.split(",");
     const storageKey = "vehicle-tracker-auth-background";
-
     let previousImage = null;
 
     try {
         previousImage = sessionStorage.getItem(storageKey);
-    } catch {
-        // Storage may be unavailable.
+    } catch (error) {
+        console.error(error);
     }
 
-    const availableImages = images.filter(
-        image => image !== previousImage
-    );
+    const availableImages = images.filter(image => image !== previousImage);
 
-    const selectedImage = availableImages[
-        Math.floor(Math.random() * availableImages.length)
-        ];
-
+    const imagePool = availableImages.length > 0 ? availableImages : images;
+    const randomIndex = Math.floor(Math.random() * imagePool.length);
+    const selectedImage = imagePool[randomIndex];
     authBackground.src = selectedImage;
 
     const positions = {
@@ -30,12 +30,13 @@ if (authBackground) {
     };
 
     const filename = selectedImage.split("/").pop();
-
     authBackground.style.objectPosition = positions[filename];
 
     try {
         sessionStorage.setItem(storageKey, selectedImage);
-    } catch {
-        // Continue without storing the selection.
+    } catch (error) {
+        console.error(error);
     }
 }
+
+initializeAuthBackground();

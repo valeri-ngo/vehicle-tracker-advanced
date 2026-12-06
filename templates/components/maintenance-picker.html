@@ -1,3 +1,5 @@
+{% load static %}
+
 <section id="maintenance-picker" class="min-w-0 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/60">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-5 sm:px-6">
         <div class="flex items-center gap-3">
@@ -83,8 +85,8 @@
                                 {{ option.tag }}
                                 <span data-maintenance-name
                                       class="min-w-0 flex-1 wrap-break-word leading-5">{{ option.choice_label }}
-                                        {% if option.data.value.instance.owner_id %}
-                                            <span class="mt-0.5 block text-[10px] text-slate-400">Custom item</span>{% endif %}</span>
+                                    {% if option.data.value.instance.owner_id %}
+                                        <span class="mt-0.5 block text-[10px] text-slate-400">Custom item</span>{% endif %}</span>
                             </label>
                         </div>
                     {% endfor %}
@@ -101,51 +103,5 @@
     <div class="border-t border-slate-800 bg-slate-950/35 px-5 py-4 text-xs leading-relaxed text-slate-400 sm:px-6">
         Your selected operations stay checked when you change the filters.
     </div>
+    <script src="{% static 'js/maintenance-picker.js' %}" defer></script>
 </section>
-
-<script>
-    (() => {
-        const picker = document.getElementById("maintenance-picker");
-        const filters = document.getElementById("maintenance-filters");
-        if (!picker || !filters) return;
-
-        const search = document.getElementById("maintenance-search");
-        const category = document.getElementById("maintenance-category");
-        const selectedOnly = document.getElementById("maintenance-selected");
-        const count = document.getElementById("maintenance-count");
-        const empty = document.getElementById("maintenance-no-results");
-        const groups = [...picker.querySelectorAll("[data-maintenance-group]")];
-
-        function update() {
-            const query = search.value.trim().toLowerCase();
-            let selected = 0;
-            let visible = 0;
-            for (const group of groups) {
-                let groupVisible = false;
-                const matchesCategory = !category.value || group.dataset.maintenanceGroup === category.value;
-                for (const item of group.querySelectorAll("[data-maintenance-item]")) {
-                    const checked = item.querySelector('input[type="checkbox"]').checked;
-                    const name = item.querySelector("[data-maintenance-name]").textContent.toLowerCase();
-                    const show = matchesCategory && name.includes(query) && (!selectedOnly.checked || checked);
-                    selected += Number(checked);
-                    visible += Number(show);
-                    groupVisible ||= show;
-                    item.hidden = !show;
-                }
-                group.hidden = !groupVisible;
-            }
-            count.textContent = `${selected} selected`;
-            empty.hidden = visible !== 0;
-        }
-
-        filters.addEventListener("input", update);
-        picker.addEventListener("change", update);
-        document.getElementById("maintenance-reset").addEventListener("click", () => {
-            search.value = category.value = "";
-            selectedOnly.checked = false;
-            update();
-        });
-        filters.hidden = count.hidden = false;
-        update();
-    })();
-</script>
