@@ -193,7 +193,7 @@ celery -A config worker --loglevel=info
 celery -A config beat --loglevel=info
 ```
 
-Document and maintenance reminder tasks run daily at 09:00 in the `Europe/Sofia` time zone. Redis, the worker and one
+Document and maintenance reminder tasks run daily at 07:30 in the `Europe/Sofia` time zone. Redis, the worker and one
 Beat scheduler must remain available for automatic reminders. Reminders are shown inside the application; SMTP is not
 required for this feature.
 
@@ -290,7 +290,7 @@ Celery broker. The web service, Celery worker and Celery Beat run as separate se
 | Beat               | `celery -A config beat --loglevel=INFO`                   |
 
 Run only one Beat replica. Do not add a separate Railway cron for the same tasks: the application already schedules both
-at **09:00 Europe/Sofia**. Reminders are in-app and do not require SMTP.
+at **07:30 Europe/Sofia**. Reminders are in-app and do not require SMTP.
 
 ### Deployment checks
 
