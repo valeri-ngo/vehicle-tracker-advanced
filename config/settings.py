@@ -208,11 +208,11 @@ CELERY_TIMEZONE = "Europe/Sofia"
 CELERY_BEAT_SCHEDULE = {
     "notifications.tasks.check_document_reminders": {
         "task": "notifications.tasks.check_document_reminders",
-        "schedule": crontab(hour=9, minute=0),
+        "schedule": crontab(hour=7, minute=30),
     },
     "notifications.tasks.check_maintenance_reminders": {
         "task": "notifications.tasks.check_maintenance_reminders",
-        "schedule": crontab(hour=9, minute=0),
+        "schedule": crontab(hour=7, minute=30),
     },
 }
 
